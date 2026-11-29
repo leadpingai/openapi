@@ -46311,6 +46311,18 @@
             "type": "boolean",
             "description": "Whether the source provides consent for manual quote calls and manual or automated quote texts to this recipient."
           },
+          "possibleDuplicate": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PossibleDuplicateLead"
+              }
+            ],
+            "description": "An intake match. Earlier lead details are supplied only when visible to the viewer."
+          },
           "isDemo": {
             "type": "boolean",
             "description": "Whether this record belongs to demo data."
@@ -49324,6 +49336,14 @@
             ],
             "description": "Default timezone for organization reporting and display when a user has no personal preference."
           },
+          "duplicateLeadLookbackDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Days to look back for possible duplicate leads across the organization. Zero disables detection.",
+            "format": "int32"
+          },
           "name": {
             "type": [
               "null",
@@ -49448,6 +49468,11 @@
               "string"
             ],
             "description": "Default timezone for organization reporting and display when a user has no personal preference."
+          },
+          "duplicateLeadLookbackDays": {
+            "type": "integer",
+            "description": "Days to look back for possible duplicate leads across the organization. Zero disables detection.",
+            "format": "int32"
           },
           "isDemo": {
             "type": "boolean",
@@ -52655,6 +52680,31 @@
           }
         },
         "description": "Time-series data point schema for Leadping API phone number traffic trend bucket charts and metrics."
+      },
+      "PossibleDuplicateLead": {
+        "type": "object",
+        "properties": {
+          "leadId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "receivedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "An intake match. Earlier lead details are supplied only when visible to the viewer."
       },
       "ProblemDetails": {
         "type": "object",
