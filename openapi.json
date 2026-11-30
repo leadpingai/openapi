@@ -40668,6 +40668,11 @@
             },
             "description": "Directed connections between nodes in this automation graph."
           },
+          "scheduleStartedAt": {
+            "type": "string",
+            "description": "When the current automation version was saved and its schedule started.",
+            "format": "date-time"
+          },
           "lastRunAt": {
             "type": [
               "null",
@@ -44742,6 +44747,22 @@
               "string"
             ],
             "description": "The associated lead's name, when available."
+          },
+          "leadEmail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The matched lead's email for Gravatar fallback.",
+            "format": "email"
+          },
+          "leadAvatarUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The matched lead's profile image, when available.",
+            "format": "uri"
           }
         },
         "description": "Lead identity matched to an incoming caller within the current organization."
@@ -49329,6 +49350,36 @@
             ],
             "description": "Destination status for delivered outbound messages."
           },
+          "nextCallIncludedStatusIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional statuses eligible for Next call."
+          },
+          "nextCallExcludedStatusIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Statuses excluded from Next call."
+          },
+          "nextCallExcludedTagIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags that exclude a lead from Next call."
+          },
           "timeZoneId": {
             "type": [
               "null",
@@ -49461,6 +49512,27 @@
               "string"
             ],
             "description": "Destination status for delivered outbound messages."
+          },
+          "nextCallIncludedStatusIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional statuses eligible for Next call."
+          },
+          "nextCallExcludedStatusIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Statuses excluded from Next call."
+          },
+          "nextCallExcludedTagIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags that exclude a lead from Next call."
           },
           "timeZoneId": {
             "type": [
@@ -50043,6 +50115,22 @@
       "OutboundPhoneNumberCapacity": {
         "type": "object",
         "properties": {
+          "smsNextSlotAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Earliest projected automated SMS slot under the current sender limits and spacing. Null when unavailable.",
+            "format": "date-time"
+          },
+          "voiceNextSlotAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Earliest projected call slot under the current sender limits and spacing. Null when unavailable.",
+            "format": "date-time"
+          },
           "nextReservationChangeAt": {
             "type": [
               "null",
@@ -50159,7 +50247,7 @@
               "null",
               "string"
             ],
-            "description": "Next midnight Eastern time, when SMS daily capacity resets.",
+            "description": "Next time an attempt leaves the rolling 24-hour SMS window.",
             "format": "date-time"
           },
           "smsRemainingThisHour": {
@@ -50182,7 +50270,7 @@
               "null",
               "string"
             ],
-            "description": "Start of the next Eastern time hour, when SMS hourly capacity resets.",
+            "description": "Next time an attempt leaves the rolling 60-minute SMS window.",
             "format": "date-time"
           },
           "voiceRamping": {
@@ -50232,7 +50320,7 @@
               "null",
               "string"
             ],
-            "description": "Next midnight Eastern time, when voice daily capacity resets.",
+            "description": "Next time an attempt leaves the rolling 24-hour voice window.",
             "format": "date-time"
           },
           "voiceRemainingThisHour": {
@@ -50255,7 +50343,7 @@
               "null",
               "string"
             ],
-            "description": "Start of the next Eastern time hour, when voice hourly capacity resets.",
+            "description": "Next time an attempt leaves the rolling 60-minute voice window.",
             "format": "date-time"
           }
         },
