@@ -741,6 +741,27 @@
               }
             }
           },
+          "404": {
+            "description": "The requested record could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
             "description": "The API rate limit for this account or client has been exceeded.",
             "headers": {
@@ -826,16 +847,6 @@
                 "description": "Creates or reschedules an agent's callback appointment."
               }
             },
-            "text/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AppointmentRequest"
-                  }
-                ],
-                "description": "Creates or reschedules an agent's callback appointment."
-              }
-            },
             "application/*+json": {
               "schema": {
                 "allOf": [
@@ -851,18 +862,8 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The saved appointment.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/AppointmentResponse"
-                    }
-                  ],
-                  "description": "An appointment visible to the current user, with history populated on detail requests."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -872,15 +873,26 @@
                   ],
                   "description": "An appointment visible to the current user, with history populated on detail requests."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The appointment request is invalid.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/AppointmentResponse"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "An appointment visible to the current user, with history populated on detail requests."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -930,6 +942,69 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The appointment changed or the selected time slot is no longer available.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1002,6 +1077,7 @@
           {
             "name": "leadId",
             "in": "query",
+            "description": "The lead identifier.",
             "schema": {
               "type": "string"
             }
@@ -1009,6 +1085,7 @@
           {
             "name": "ownerId",
             "in": "query",
+            "description": "The assignee whose schedule to check. Defaults to the lead assignee or current user.",
             "schema": {
               "type": "string"
             }
@@ -1016,6 +1093,7 @@
           {
             "name": "appointmentId",
             "in": "query",
+            "description": "The appointment to exclude when rescheduling.",
             "schema": {
               "type": "string"
             }
@@ -1023,7 +1101,22 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The assignee's booked intervals within the next two years.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/AppointmentInterval"
+                      }
+                    ],
+                    "description": "An occupied interval ending at the first available instant."
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Authentication credentials are missing or invalid.",
@@ -1055,7 +1148,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1070,6 +1163,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1315,16 +1429,6 @@
                 "description": "Creates or reschedules an agent's callback appointment."
               }
             },
-            "text/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AppointmentRequest"
-                  }
-                ],
-                "description": "Creates or reschedules an agent's callback appointment."
-              }
-            },
             "application/*+json": {
               "schema": {
                 "allOf": [
@@ -1340,18 +1444,8 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The saved appointment.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/AppointmentResponse"
-                    }
-                  ],
-                  "description": "An appointment visible to the current user, with history populated on detail requests."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -1361,15 +1455,26 @@
                   ],
                   "description": "An appointment visible to the current user, with history populated on detail requests."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The appointment request is invalid.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/AppointmentResponse"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "An appointment visible to the current user, with history populated on detail requests."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -1419,6 +1524,69 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The appointment changed or the selected time slot is no longer available.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1511,16 +1679,6 @@
                 "description": "Protects appointment actions against concurrent edits."
               }
             },
-            "text/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AppointmentActionRequest"
-                  }
-                ],
-                "description": "Protects appointment actions against concurrent edits."
-              }
-            },
             "application/*+json": {
               "schema": {
                 "allOf": [
@@ -1546,6 +1704,27 @@
                     }
                   ],
                   "description": "An appointment visible to the current user, with history populated on detail requests."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The appointment request is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -1600,6 +1779,27 @@
               }
             }
           },
+          "404": {
+            "description": "The requested record could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "409": {
             "description": "The current resource state prevents this operation.",
             "content": {
@@ -1616,6 +1816,27 @@
                   "type": "about:blank",
                   "title": "Conflict",
                   "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1708,16 +1929,6 @@
                 "description": "Protects appointment actions against concurrent edits."
               }
             },
-            "text/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AppointmentActionRequest"
-                  }
-                ],
-                "description": "Protects appointment actions against concurrent edits."
-              }
-            },
             "application/*+json": {
               "schema": {
                 "allOf": [
@@ -1743,6 +1954,27 @@
                     }
                   ],
                   "description": "An appointment visible to the current user, with history populated on detail requests."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The appointment request is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -1797,6 +2029,27 @@
               }
             }
           },
+          "404": {
+            "description": "The requested record could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "409": {
             "description": "The current resource state prevents this operation.",
             "content": {
@@ -1813,6 +2066,27 @@
                   "type": "about:blank",
                   "title": "Conflict",
                   "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1905,16 +2179,6 @@
                 "description": "Protects appointment actions against concurrent edits."
               }
             },
-            "text/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AppointmentActionRequest"
-                  }
-                ],
-                "description": "Protects appointment actions against concurrent edits."
-              }
-            },
             "application/*+json": {
               "schema": {
                 "allOf": [
@@ -1940,6 +2204,27 @@
                     }
                   ],
                   "description": "An appointment visible to the current user, with history populated on detail requests."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The appointment request is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -1994,6 +2279,27 @@
               }
             }
           },
+          "404": {
+            "description": "The requested record could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "409": {
             "description": "The current resource state prevents this operation.",
             "content": {
@@ -2010,6 +2316,27 @@
                   "type": "about:blank",
                   "title": "Conflict",
                   "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -2102,16 +2429,6 @@
                 "description": "Protects appointment actions against concurrent edits."
               }
             },
-            "text/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AppointmentActionRequest"
-                  }
-                ],
-                "description": "Protects appointment actions against concurrent edits."
-              }
-            },
             "application/*+json": {
               "schema": {
                 "allOf": [
@@ -2137,6 +2454,27 @@
                     }
                   ],
                   "description": "An appointment visible to the current user, with history populated on detail requests."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The appointment request is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -2191,6 +2529,27 @@
               }
             }
           },
+          "404": {
+            "description": "The requested record could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "409": {
             "description": "The current resource state prevents this operation.",
             "content": {
@@ -2207,6 +2566,27 @@
                   "type": "about:blank",
                   "title": "Conflict",
                   "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -4278,29 +4658,9 @@
         "operationId": "Automations_GetLeadAudience",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The caller's eligible lead audience and its size.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/AutomationLeadAudience"
-                    }
-                  ],
-                  "description": "Active leads in the current organization, optionally limited to one assignee, as of the selection time."
-                }
-              },
               "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/AutomationLeadAudience"
-                    }
-                  ],
-                  "description": "Active leads in the current organization, optionally limited to one assignee, as of the selection time."
-                }
-              },
-              "text/json": {
                 "schema": {
                   "allOf": [
                     {
@@ -4342,7 +4702,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4429,6 +4789,7 @@
           {
             "name": "id",
             "in": "path",
+            "description": "The automation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -4436,18 +4797,9 @@
           }
         ],
         "requestBody": {
+          "description": "The selected lead audience for the run.",
           "content": {
             "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AutomationAudienceRequest"
-                  }
-                ],
-                "description": "Runs an automation for a server-resolved audience, omitting leads the user unchecked."
-              }
-            },
-            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -4472,21 +4824,32 @@
         },
         "responses": {
           "202": {
-            "description": "Accepted",
+            "description": "True when the audience run request is accepted.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "boolean"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "boolean"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -4521,7 +4884,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4536,6 +4899,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -4602,11 +4986,13 @@
           "Automations"
         ],
         "summary": "Lists the leads currently enrolled in an automation that the caller can view.",
+        "description": "Each entry identifies a lead by ID and display name.",
         "operationId": "Automations_GetEnrolledLeads",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The automation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -4615,35 +5001,9 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The IDs and names of enrolled leads visible to the caller.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/IdNamePair"
-                      }
-                    ],
-                    "description": "Provides a compact API reference to another resource using its stable identifier and human-readable display name."
-                  }
-                }
-              },
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/IdNamePair"
-                      }
-                    ],
-                    "description": "Provides a compact API reference to another resource using its stable identifier and human-readable display name."
-                  }
-                }
-              },
-              "text/json": {
                 "schema": {
                   "type": "array",
                   "items": {
@@ -4688,7 +5048,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4703,6 +5063,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
                   "detail": "The request could not be completed."
                 }
               }
@@ -4775,6 +5156,7 @@
           {
             "name": "id",
             "in": "path",
+            "description": "The automation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -4783,6 +5165,7 @@
           {
             "name": "leadId",
             "in": "path",
+            "description": "The lead identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -4791,6 +5174,7 @@
           {
             "name": "requestId",
             "in": "path",
+            "description": "The identifier to reuse when retrying the same request.",
             "required": true,
             "schema": {
               "type": "string",
@@ -4800,18 +5184,8 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The run record associated with the request ID.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/AutomationRunRecord"
-                    }
-                  ],
-                  "description": "History record schema for Leadping API automation run record data exposed in automation and audit views."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -4821,15 +5195,26 @@
                   ],
                   "description": "History record schema for Leadping API automation run record data exposed in automation and audit views."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/AutomationRunRecord"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "History record schema for Leadping API automation run record data exposed in automation and audit views."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -4864,7 +5249,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4879,6 +5264,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
                   "detail": "The request could not be completed."
                 }
               }
@@ -6975,6 +7381,7 @@
           {
             "name": "conversationId",
             "in": "path",
+            "description": "The conversation whose retry schedule should change.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6982,13 +7389,9 @@
           }
         ],
         "requestBody": {
+          "description": "The requested retry time and the previously observed retry time.",
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CallRetryRequest"
-              }
-            },
-            "text/json": {
               "schema": {
                 "$ref": "#/components/schemas/CallRetryRequest"
               }
@@ -7003,7 +7406,35 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "True when the retry schedule is updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
           },
           "401": {
             "description": "Authentication credentials are missing or invalid.",
@@ -7035,7 +7466,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7050,6 +7481,48 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The conversation is unavailable or its retry time changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -11465,6 +11938,27 @@
               }
             }
           },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
             "description": "The client or account rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
@@ -12423,16 +12917,6 @@
           "description": "The observed follow-up version and the requested completion or rescheduling changes.",
           "content": {
             "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/LeadFollowUpUpdateRequest"
-                  }
-                ],
-                "description": "Completes or reschedules exactly the follow-up version the operator viewed."
-              }
-            },
-            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -13557,35 +14041,9 @@
         "operationId": "MessageTemplates_GetAll",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Enabled and disabled templates for the current organization.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/MessageTemplate"
-                      }
-                    ],
-                    "description": "A reusable message draft shared by an organization."
-                  }
-                }
-              },
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/MessageTemplate"
-                      }
-                    ],
-                    "description": "A reusable message draft shared by an organization."
-                  }
-                }
-              },
-              "text/json": {
                 "schema": {
                   "type": "array",
                   "items": {
@@ -13630,7 +14088,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -13712,18 +14170,9 @@
         "description": "Create a reusable message template for your Leadping organization. New templates start disabled, so you can review the message before enabling it.",
         "operationId": "MessageTemplates_Create",
         "requestBody": {
+          "description": "The template name and message.",
           "content": {
             "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/MessageTemplateRequest"
-                  }
-                ],
-                "description": "The editable fields of an organization message template."
-              }
-            },
-            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -13748,18 +14197,8 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The newly created, disabled template.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/MessageTemplate"
-                    }
-                  ],
-                  "description": "A reusable message draft shared by an organization."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -13769,15 +14208,26 @@
                   ],
                   "description": "A reusable message draft shared by an organization."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/MessageTemplate"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "A reusable message draft shared by an organization."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -13812,7 +14262,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -13827,6 +14277,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -13899,6 +14370,7 @@
           {
             "name": "id",
             "in": "path",
+            "description": "The message template identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -13906,18 +14378,9 @@
           }
         ],
         "requestBody": {
+          "description": "The revised template name, message, and enabled state.",
           "content": {
             "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/MessageTemplateRequest"
-                  }
-                ],
-                "description": "The editable fields of an organization message template."
-              }
-            },
-            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -13942,18 +14405,8 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The template with its updated settings.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/MessageTemplate"
-                    }
-                  ],
-                  "description": "A reusable message draft shared by an organization."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -13963,15 +14416,26 @@
                   ],
                   "description": "A reusable message draft shared by an organization."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/MessageTemplate"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "A reusable message draft shared by an organization."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -14006,7 +14470,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -14021,6 +14485,48 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -14091,6 +14597,7 @@
           {
             "name": "id",
             "in": "path",
+            "description": "The message template identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -14099,19 +14606,9 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "True when the template has been deleted.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "type": "boolean"
                 }
@@ -14148,7 +14645,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -14163,6 +14660,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
                   "detail": "The request could not be completed."
                 }
               }
@@ -14995,6 +15513,27 @@
               }
             }
           },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
             "description": "The client or account rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
@@ -15178,6 +15717,27 @@
                   "type": "about:blank",
                   "title": "Not Found",
                   "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -18615,11 +19175,13 @@
           "Suppressions"
         ],
         "summary": "Record a lead's SMS or voice opt-in or opt-out as a platform administrator.",
+        "description": "Records the opt-in or opt-out for the specified lead and channel.",
         "operationId": "Suppressions_SetLeadConsent",
         "parameters": [
           {
             "name": "leadId",
             "in": "path",
+            "description": "The lead identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -18628,6 +19190,7 @@
           {
             "name": "channel",
             "in": "path",
+            "description": "The consent channel, SMS or voice.",
             "required": true,
             "schema": {
               "type": "string"
@@ -18636,6 +19199,7 @@
           {
             "name": "optedIn",
             "in": "path",
+            "description": "Whether the lead opted in to the specified channel.",
             "required": true,
             "schema": {
               "type": "boolean"
@@ -18644,18 +19208,8 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The suppression status after recording the consent decision.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/SuppressionCheckResult"
-                    }
-                  ],
-                  "description": "Reports whether Leadping may contact a recipient and identifies the active suppression when contact is blocked."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -18665,15 +19219,26 @@
                   ],
                   "description": "Reports whether Leadping may contact a recipient and identifies the active suppression when contact is blocked."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The channel must be SMS or voice.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/SuppressionCheckResult"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "Reports whether Leadping may contact a recipient and identifies the active suppression when contact is blocked."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -18708,7 +19273,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -21368,32 +21933,13 @@
           "Calls"
         ],
         "summary": "Checks whether wallet credit and spending limits allow the current organization to start a call.",
+        "description": "Uses the current organization to determine the wallet and spending limits that apply.",
         "operationId": "Calls_GetBudget",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The current organization's calling budget and spending limits.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/CallBudgetResponse"
-                    }
-                  ],
-                  "description": "Describes a restriction on starting a call, including the calendar reset when applicable."
-                }
-              },
               "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/CallBudgetResponse"
-                    }
-                  ],
-                  "description": "Describes a restriction on starting a call, including the calendar reset when applicable."
-                }
-              },
-              "text/json": {
                 "schema": {
                   "allOf": [
                     {
@@ -21435,7 +21981,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -21522,6 +22068,7 @@
           {
             "name": "requestId",
             "in": "path",
+            "description": "The identifier to reuse when retrying the same request.",
             "required": true,
             "schema": {
               "type": "string",
@@ -21530,18 +22077,9 @@
           }
         ],
         "requestBody": {
+          "description": "The destination phone number and optional outgoing number.",
           "content": {
             "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ManualDialRequest"
-                  }
-                ],
-                "description": "Requests a manual browser call to a number entered by the agent."
-              }
-            },
-            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -21566,18 +22104,8 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The call associated with the dial request.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/PhoneCallResponse"
-                    }
-                  ],
-                  "description": "Describes a Leadping phone call, including participants, direction, provider state, timing, voicemail, and billing details."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -21587,15 +22115,26 @@
                   ],
                   "description": "Describes a Leadping phone call, including participants, direction, provider state, timing, voicemail, and billing details."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/PhoneCallResponse"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "Describes a Leadping phone call, including participants, direction, provider state, timing, voicemail, and billing details."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -21630,7 +22169,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -21645,6 +22184,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -21717,6 +22277,7 @@
           {
             "name": "requestId",
             "in": "path",
+            "description": "The identifier to reuse when retrying the same request.",
             "required": true,
             "schema": {
               "type": "string",
@@ -21726,24 +22287,16 @@
           {
             "name": "texting",
             "in": "query",
+            "description": "Whether to use the texting inbox filters when selecting the next lead.",
             "schema": {
               "type": "boolean"
             }
           }
         ],
         "requestBody": {
+          "description": "The filters and paging options for the requested records.",
           "content": {
             "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/RequestDataOptions"
-                  }
-                ],
-                "description": "Defines cursor pagination, sorting, search, exact-match filters, and range filters for a structured API query."
-              }
-            },
-            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -21768,7 +22321,46 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The selected call, or an empty response when no eligible lead remains.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PhoneCallResponse"
+                    }
+                  ],
+                  "description": "Describes a Leadping phone call, including participants, direction, provider state, timing, voicemail, and billing details."
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No eligible lead was available for a call.",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
           },
           "401": {
             "description": "Authentication credentials are missing or invalid.",
@@ -21800,7 +22392,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -21815,6 +22407,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -21881,11 +22494,13 @@
           "Calls"
         ],
         "summary": "Starts the next eligible call using the mobile phone bridge.",
+        "description": "Applies the supplied inbox filters and uses the mobile dialing flow.",
         "operationId": "Calls_InitiateNextMobile",
         "parameters": [
           {
             "name": "requestId",
             "in": "path",
+            "description": "The identifier to reuse when retrying the same request.",
             "required": true,
             "schema": {
               "type": "string",
@@ -21894,18 +22509,9 @@
           }
         ],
         "requestBody": {
+          "description": "The filters and paging options for the requested records.",
           "content": {
             "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/RequestDataOptions"
-                  }
-                ],
-                "description": "Defines cursor pagination, sorting, search, exact-match filters, and range filters for a structured API query."
-              }
-            },
-            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -21930,7 +22536,46 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The call selected for mobile dialing, or an empty response when no eligible lead remains.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PhoneCallResponse"
+                    }
+                  ],
+                  "description": "Describes a Leadping phone call, including participants, direction, provider state, timing, voicemail, and billing details."
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No eligible lead was available for a call.",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
           },
           "401": {
             "description": "Authentication credentials are missing or invalid.",
@@ -21962,7 +22607,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -21977,6 +22622,27 @@
                   "type": "about:blank",
                   "title": "Forbidden",
                   "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -22159,6 +22825,27 @@
                   "type": "about:blank",
                   "title": "Not Found",
                   "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -22573,6 +23260,27 @@
                   "type": "about:blank",
                   "title": "Not Found",
                   "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
                   "detail": "The request could not be completed."
                 }
               }
@@ -27394,22 +28102,13 @@
         "tags": [
           "Invitations"
         ],
-        "summary": "Decline with token",
+        "summary": "Decline an invitation using its link token.",
         "description": "Decline a Leadping organization invitation without signing in. Submit the token from the invitation link to identify the invite you want to decline.",
         "operationId": "Invitations_DeclineWithToken",
         "requestBody": {
+          "description": "The invitation token from the recipient’s link.",
           "content": {
             "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/OrganizationInvitationTokenRequest"
-                  }
-                ],
-                "description": "Supplies the secret invitation token from the recipient’s email link."
-              }
-            },
-            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -27434,10 +28133,97 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Confirmation that the invitation was declined.",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current resource state prevents the requested change.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The request rate limit was exceeded.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -27462,6 +28248,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The service required to complete the request is unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
                   "detail": "The request could not be completed."
                 }
               }
@@ -27492,13 +28299,14 @@
         "tags": [
           "Invitations"
         ],
-        "summary": "Get",
+        "summary": "List invitations for the current recipient.",
         "description": "List open, unexpired organization invitations for the signed-in recipient’s verified email address, or use an invitation token to look up one invite.",
         "operationId": "Invitations_Get",
         "parameters": [
           {
             "name": "token",
             "in": "query",
+            "description": "The optional invitation link token for the recipient.",
             "schema": {
               "type": "string"
             }
@@ -27506,35 +28314,9 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Invitations associated with the recipient's verified email address.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/OrganizationInvitationTableRow"
-                      }
-                    ],
-                    "description": "Describes organization invitation data used in Leadping API requests and responses."
-                  }
-                }
-              },
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/OrganizationInvitationTableRow"
-                      }
-                    ],
-                    "description": "Describes organization invitation data used in Leadping API requests and responses."
-                  }
-                }
-              },
-              "text/json": {
                 "schema": {
                   "type": "array",
                   "items": {
@@ -27579,7 +28361,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -27659,13 +28441,14 @@
         "tags": [
           "Invitations"
         ],
-        "summary": "Accept",
+        "summary": "Accept an organization invitation.",
         "description": "Accept a pending organization invitation in Leadping. Sign in as the invited recipient and submit the invitation ID to join the organization.",
         "operationId": "Invitations_Accept",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The invitation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -27674,7 +28457,19 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The invitation after acceptance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/OrganizationInvitationResponse"
+                    }
+                  ],
+                  "description": "Describes organization invitation data returned by Leadping."
+                }
+              }
+            }
           },
           "401": {
             "description": "Authentication credentials are missing or invalid.",
@@ -27706,7 +28501,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -27726,8 +28521,50 @@
               }
             }
           },
+          "404": {
+            "description": "The requested resource could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current resource state prevents the requested change.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The request rate limit was exceeded.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -27752,6 +28589,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The service required to complete the request is unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
                   "detail": "The request could not be completed."
                 }
               }
@@ -27786,13 +28644,14 @@
         "tags": [
           "Invitations"
         ],
-        "summary": "Decline",
+        "summary": "Decline an organization invitation.",
         "description": "Decline a pending Leadping organization invitation by ID while signed in as the recipient. Use this endpoint to turn down the invitation to join.",
         "operationId": "Invitations_Decline",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The invitation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -27801,7 +28660,19 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The invitation after the decline is recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/OrganizationInvitationResponse"
+                    }
+                  ],
+                  "description": "Describes organization invitation data returned by Leadping."
+                }
+              }
+            }
           },
           "401": {
             "description": "Authentication credentials are missing or invalid.",
@@ -27833,7 +28704,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -27853,8 +28724,50 @@
               }
             }
           },
+          "404": {
+            "description": "The requested resource could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current resource state prevents the requested change.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The request rate limit was exceeded.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -27879,6 +28792,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The service required to complete the request is unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
                   "detail": "The request could not be completed."
                 }
               }
@@ -37529,6 +38463,27 @@
               }
             }
           },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
             "description": "The client or account rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
@@ -39842,6 +40797,24 @@
         },
         "description": "An immutable snapshot of an appointment change and its actor."
       },
+      "AppointmentInterval": {
+        "required": [
+          "startAt",
+          "endAt"
+        ],
+        "type": "object",
+        "properties": {
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "An occupied interval ending at the first available instant."
+      },
       "AppointmentRequest": {
         "required": [
           "title",
@@ -41723,7 +42696,8 @@
           "10dlc_campaign_month",
           "payment_processing_fee",
           "connection_action",
-          "automation_run"
+          "automation_run",
+          "ai_credit"
         ],
         "type": "string",
         "description": "Identifies the metered unit used to price Leadping usage, such as a message, call minute, lookup, or phone number."
@@ -51707,7 +52681,14 @@
         "properties": {
           "smsNotRoutable": {
             "type": "boolean",
-            "description": "Whether Telnyx rejected SMS routing to this destination with error 40001."
+            "description": "Whether a recipient-specific carrier rejection currently blocks texting."
+          },
+          "smsRestrictionCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The provider error code responsible for the current texting restriction."
           },
           "isDemo": {
             "type": "boolean",
@@ -55760,7 +56741,8 @@
               "10dlc_campaign_month",
               "payment_processing_fee",
               "connection_action",
-              "automation_run"
+              "automation_run",
+              "ai_credit"
             ],
             "type": [
               "null",
@@ -55948,7 +56930,8 @@
               "10dlc_campaign_month",
               "payment_processing_fee",
               "connection_action",
-              "automation_run"
+              "automation_run",
+              "ai_credit"
             ],
             "type": [
               "null",
