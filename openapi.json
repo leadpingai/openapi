@@ -40051,7 +40051,7 @@
                       "$ref": "#/components/schemas/SpendLimitsResponse"
                     }
                   ],
-                  "description": "UTC calendar usage budgets, settled spend, and pending usage reservations in USD."
+                  "description": "Calendar usage budgets, settled spend, and pending usage reservations in USD."
                 }
               }
             }
@@ -40246,7 +40246,7 @@
                       "$ref": "#/components/schemas/SpendLimitsResponse"
                     }
                   ],
-                  "description": "UTC calendar usage budgets, settled spend, and pending usage reservations in USD."
+                  "description": "Calendar usage budgets, settled spend, and pending usage reservations in USD."
                 }
               }
             }
@@ -42355,6 +42355,15 @@
           "stopOnReply": {
             "type": "boolean"
           },
+          "replyConversationId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "awaitingSmsReply": {
+            "type": "boolean"
+          },
           "replyEventId": {
             "type": [
               "null",
@@ -42485,6 +42494,12 @@
       "AutomationSmsDeliveryRecord": {
         "type": "object",
         "properties": {
+          "conversationId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "smsEventId": {
             "type": "string",
             "description": "Durable SMS event ID used to read subsequent delivery outcomes."
@@ -44040,6 +44055,29 @@
           "needsReply": {
             "type": "boolean",
             "description": "Whether a customer reply is awaiting a manual response or acknowledgement."
+          },
+          "assignedInboxAction": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The reason a conversation appears in the priority inbox.",
+            "format": "int32"
+          },
+          "inboxActionAssignedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           },
           "inboxAction": {
             "enum": [
@@ -56082,7 +56120,7 @@
               "null",
               "number"
             ],
-            "description": "Daily usage budget in USD for the UTC calendar day. Null removes the limit; zero stops new paid usage.",
+            "description": "Daily usage budget in USD for the organization’s local calendar day. Null removes the limit; zero stops new paid usage.",
             "format": "double"
           },
           "monthlyLimit": {
@@ -56099,6 +56137,16 @@
       "SpendLimitsResponse": {
         "type": "object",
         "properties": {
+          "timeZoneId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "weeklyResetsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "textingLimit": {
             "type": [
               "null",
@@ -56159,7 +56207,7 @@
           },
           "dailySpent": {
             "type": "number",
-            "description": "Settled usage spending in USD for the current UTC calendar day.",
+            "description": "Settled usage spending in USD for the organization’s current local calendar day.",
             "format": "double"
           },
           "monthlySpent": {
@@ -56174,7 +56222,7 @@
           },
           "dailyResetsAt": {
             "type": "string",
-            "description": "UTC timestamp when the next calendar day begins and daily spending resets.",
+            "description": "UTC timestamp when the organization’s next local calendar day begins and daily spending resets.",
             "format": "date-time"
           },
           "monthlyResetsAt": {
@@ -56183,7 +56231,7 @@
             "format": "date-time"
           }
         },
-        "description": "UTC calendar usage budgets, settled spend, and pending usage reservations in USD."
+        "description": "Calendar usage budgets, settled spend, and pending usage reservations in USD."
       },
       "SpendPeriod": {
         "enum": [
