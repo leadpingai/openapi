@@ -2895,6 +2895,193 @@
         }
       }
     },
+    "/automations/{id}/clone": {
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Clones an automation as a disabled workflow in the same organization.",
+        "operationId": "Automations_Clone",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneAutomationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneAutomationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneAutomationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Location": {
+                "description": "URL of the created resource.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AutomationResponse"
+                    }
+                  ],
+                  "description": "Describes automation configuration data returned by Leadping."
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AutomationResponse"
+                    }
+                  ],
+                  "description": "Describes automation configuration data returned by Leadping."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AutomationResponse"
+                    }
+                  ],
+                  "description": "Describes automation configuration data returned by Leadping."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "acting",
+          "consequences": [
+            "physical"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": true
+          }
+        }
+      }
+    },
     "/automations/{id}": {
       "put": {
         "tags": [
@@ -40999,6 +41186,13 @@
             "type": "string",
             "description": "Type classification used to route and interpret this automation action in the Leadping API."
           },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional name shown in the automation editor in place of the generated action title."
+          },
           "order": {
             "type": "integer",
             "description": "Sort order used to evaluate or display this automation action.",
@@ -41155,6 +41349,13 @@
       "AutomationCondition": {
         "type": "object",
         "properties": {
+          "priority": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
           "id": {
             "type": "string",
             "description": "Unique Leadping identifier for this automation condition."
@@ -41379,6 +41580,24 @@
         ],
         "type": "object",
         "properties": {
+          "decisionActionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "exampleReply": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "previousMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "automation": {
             "allOf": [
               {
@@ -41400,6 +41619,12 @@
       "AutomationPreviewResponse": {
         "type": "object",
         "properties": {
+          "selectedConnectionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "triggerType": {
             "type": [
               "null",
@@ -41469,6 +41694,13 @@
             ],
             "description": "Time zone used by workflow time and day conditions in preview and runtime. New workflows default to the organization's time zone."
           },
+          "stopOnReply": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Ends an enrolled lead’s run when an inbound SMS or MMS arrives."
+          },
           "description": {
             "type": [
               "null",
@@ -41481,7 +41713,7 @@
               "null",
               "boolean"
             ],
-            "description": "Indicates whether this automation configuration request is active and available in the Leadping API."
+            "description": "Set to true to enable a valid workflow or false to save it disabled. When omitted on update, an active workflow stays enabled only if the edited definition is runnable."
           },
           "scope": {
             "type": [
@@ -41572,6 +41804,10 @@
           "timeZoneId": {
             "type": "string",
             "description": "Time zone used by workflow time and day conditions in preview and runtime. Defaults to UTC."
+          },
+          "stopOnReply": {
+            "type": "boolean",
+            "description": "Ends an enrolled lead’s run when an inbound SMS or MMS arrives."
           },
           "id": {
             "type": [
@@ -41697,6 +41933,10 @@
           "timeZoneId": {
             "type": "string",
             "description": "Time zone used by workflow time and day conditions in preview and runtime. Defaults to UTC."
+          },
+          "stopOnReply": {
+            "type": "boolean",
+            "description": "Ends an enrolled lead’s run when an inbound SMS or MMS arrives."
           },
           "isDemo": {
             "type": "boolean",
@@ -41879,6 +42119,15 @@
       "AutomationRunRecord": {
         "type": "object",
         "properties": {
+          "stopOnReply": {
+            "type": "boolean"
+          },
+          "replyEventId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "automationLineage": {
             "type": [
               "null",
@@ -42452,6 +42701,13 @@
           "isDemo": {
             "type": "boolean",
             "description": "Whether this record belongs to demo data."
+          },
+          "replyEventId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Inbound message that stopped the run."
           },
           "id": {
             "type": "string",
@@ -43295,6 +43551,21 @@
           }
         },
         "description": "Defines the input used for change billing plan."
+      },
+      "CloneAutomationRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the new automation."
+          }
+        }
       },
       "CommunicationConsoleEntry": {
         "type": "object",
