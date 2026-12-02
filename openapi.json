@@ -3932,6 +3932,198 @@
         }
       }
     },
+    "/automations/{id}/metrics": {
+      "get": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Get daily execution metrics for an automation over the selected local dates.",
+        "operationId": "Automations_GetMetrics",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "timeZoneId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/AutomationMetricsDay"
+                      }
+                    ],
+                    "description": "Execution counts and measured duration for one local calendar day."
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/AutomationMetricsDay"
+                      }
+                    ],
+                    "description": "Execution counts and measured duration for one local calendar day."
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/AutomationMetricsDay"
+                      }
+                    ],
+                    "description": "Execution counts and measured duration for one local calendar day."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "connected",
+          "consequences": [
+            "read"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": false
+          }
+        }
+      }
+    },
     "/automations/{id}/runs/{runId}": {
       "get": {
         "tags": [
@@ -41538,6 +41730,28 @@
         },
         "description": "Persisted origin of an automation run and the events produced by its actions."
       },
+      "AutomationMetricsDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "runs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "measuredRuns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalSeconds": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "Execution counts and measured duration for one local calendar day."
+      },
       "AutomationPreviewActionResult": {
         "type": "object",
         "properties": {
@@ -43700,6 +43914,24 @@
             ],
             "description": "Time remaining until a scheduled action or contact window could change this page, measured on the server."
           },
+          "eligibilityRefreshAfter": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Time until a scheduled eligibility change, excluding periodic score re-ranking."
+          },
+          "needsReplyIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The authorized conversation IDs included in the capped reply count."
+          },
           "needsReplyCount": {
             "type": [
               "null",
@@ -43822,6 +44054,44 @@
             ],
             "description": "The reason a conversation appears in the priority inbox.",
             "format": "int32"
+          },
+          "priorityCallAction": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The reason a conversation appears in the priority inbox.",
+            "format": "int32"
+          },
+          "priorityCallAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "eligibleCallActions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "description": "Call filters satisfied by this live row regardless of its winning priority action."
+          },
+          "eligibilityChangesAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Next scheduled change requiring fresh server eligibility for this live row.",
+            "format": "date-time"
           },
           "priorityPreview": {
             "type": [
