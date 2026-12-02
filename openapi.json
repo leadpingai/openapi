@@ -5831,6 +5831,23 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Restricts conversations to this evaluated inbox action.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupByAction",
+            "in": "query",
+            "description": "Groups the queue by inbox action before paging.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "requestBody": {
