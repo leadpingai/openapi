@@ -2901,6 +2901,7 @@
           "Automations"
         ],
         "summary": "Clones an automation as a disabled workflow in the same organization.",
+        "description": "The newly created, disabled copy of the automation.",
         "operationId": "Automations_Clone",
         "parameters": [
           {
@@ -2934,7 +2935,7 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "The newly created, disabled copy of the automation.",
             "headers": {
               "Location": {
                 "description": "URL of the created resource.",
@@ -3938,6 +3939,7 @@
           "Automations"
         ],
         "summary": "Get daily execution metrics for an automation over the selected local dates.",
+        "description": "Daily execution metrics grouped by date in the requested time zone.",
         "operationId": "Automations_GetMetrics",
         "parameters": [
           {
@@ -3976,7 +3978,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Daily execution metrics grouped by date in the requested time zone.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -44083,6 +44085,19 @@
               "null",
               "array"
             ],
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "type": "integer",
+              "description": "The reason a conversation appears in the priority inbox.",
+              "format": "int32"
+            },
             "description": "Call filters satisfied by this live row regardless of its winning priority action."
           },
           "eligibilityChangesAt": {
