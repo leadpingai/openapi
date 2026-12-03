@@ -45928,6 +45928,10 @@
             ],
             "description": "Name of the automation associated with this event."
           },
+          "isAutomated": {
+            "type": "boolean",
+            "description": "Whether automation initiated this event."
+          },
           "summary": {
             "type": [
               "null",
@@ -56115,6 +56119,22 @@
             ],
             "description": "Calendar period for an organization channel budget, in UTC."
           },
+          "identityLookupLimit": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Optional phone identity lookup budget in USD.",
+            "format": "double"
+          },
+          "identityLookupPeriod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpendPeriod"
+              }
+            ],
+            "description": "Calendar period for an organization channel budget, in UTC."
+          },
           "dailyLimit": {
             "type": [
               "null",
@@ -56179,6 +56199,22 @@
             ],
             "description": "Calendar period for an organization channel budget, in UTC."
           },
+          "identityLookupLimit": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Optional phone identity lookup budget in USD.",
+            "format": "double"
+          },
+          "identityLookupPeriod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpendPeriod"
+              }
+            ],
+            "description": "Calendar period for an organization channel budget, in UTC."
+          },
           "textingUsed": {
             "type": "number",
             "description": "Settled texting charges this period plus pending texting reservations.",
@@ -56187,6 +56223,11 @@
           "callingUsed": {
             "type": "number",
             "description": "Settled calling charges this period plus pending calling reservations.",
+            "format": "double"
+          },
+          "identityLookupUsed": {
+            "type": "number",
+            "description": "Settled phone identity lookup charges this period plus pending lookup reservations.",
             "format": "double"
           },
           "dailyLimit": {
