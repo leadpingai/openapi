@@ -41373,6 +41373,14 @@
         ],
         "type": "object",
         "properties": {
+          "creationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reuse this identifier when retrying the same booking. It applies only to creation.",
+            "format": "uuid"
+          },
           "title": {
             "maxLength": 200,
             "minLength": 0,
@@ -41631,6 +41639,14 @@
           "startedAt": {
             "type": "string",
             "description": "UTC timestamp when processing started for this automation action run record.",
+            "format": "date-time"
+          },
+          "smsReplyDeadline": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last instant at which an SMS reply can resume this action.",
             "format": "date-time"
           },
           "scheduledAt": {
