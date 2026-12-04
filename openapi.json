@@ -51321,6 +51321,13 @@
               "type": "string"
             },
             "description": "Allowed state abbreviations when all states is false. An empty list permits no states."
+          },
+          "excludedStates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contact-address states this member cannot be assigned or contact, in either eligibility mode."
           }
         },
         "description": "Defines the states an organization member can work; this is not verification of professional licensing."
@@ -51493,6 +51500,16 @@
             "description": "Days to look back for possible duplicate leads across the organization. Zero disables detection.",
             "format": "int32"
           },
+          "excludedStates": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Contact-address states excluded from new lead intake across this organization."
+          },
           "name": {
             "type": [
               "null",
@@ -51648,6 +51665,13 @@
             "type": "integer",
             "description": "Days to look back for possible duplicate leads across the organization. Zero disables detection.",
             "format": "int32"
+          },
+          "excludedStates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contact-address states excluded from new lead intake across this organization."
           },
           "isDemo": {
             "type": "boolean",
@@ -56021,6 +56045,13 @@
             "description": "Maximum new leads accepted per UTC day. Null means unlimited; zero pauses intake.",
             "format": "int32"
           },
+          "excludedStates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "US contact-address states rejected during source intake."
+          },
           "description": {
             "type": [
               "null",
@@ -56075,6 +56106,20 @@
             ],
             "description": "Maximum new leads accepted per UTC day. Null means unlimited; zero pauses intake.",
             "format": "int32"
+          },
+          "excludedStates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "US contact-address states rejected during source intake."
+          },
+          "organizationExcludedStates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Read-only intake exclusions inherited from the organization that owns this source."
           },
           "description": {
             "type": [
