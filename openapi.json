@@ -51150,7 +51150,7 @@
                 "$ref": "#/components/schemas/OrganizationMemberStateEligibility"
               }
             ],
-            "description": "Defines the states an organization member can work; this is not verification of professional licensing."
+            "description": "Defines the contact-address states excluded for an organization member."
           },
           "userId": {
             "type": [
@@ -51187,7 +51187,7 @@
                 "$ref": "#/components/schemas/OrganizationMemberStateEligibility"
               }
             ],
-            "description": "Defines the states an organization member can work; this is not verification of professional licensing."
+            "description": "Defines the contact-address states excluded for an organization member."
           },
           "organization": {
             "allOf": [
@@ -51311,26 +51311,15 @@
       "OrganizationMemberStateEligibility": {
         "type": "object",
         "properties": {
-          "allStates": {
-            "type": "boolean",
-            "description": "Whether all states are eligible, subject to organization and source restrictions."
-          },
-          "allowedStates": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Allowed state abbreviations when all states is false. An empty list permits no states."
-          },
           "excludedStates": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Contact-address states this member cannot be assigned or contact, in either eligibility mode."
+            "description": "Members cannot be assigned or contact leads in these states. An empty list excludes no states."
           }
         },
-        "description": "Defines the states an organization member can work; this is not verification of professional licensing."
+        "description": "Defines the contact-address states excluded for an organization member."
       },
       "OrganizationMemberTableRow": {
         "type": "object",
@@ -51341,7 +51330,7 @@
                 "$ref": "#/components/schemas/OrganizationMemberStateEligibility"
               }
             ],
-            "description": "Defines the states an organization member can work; this is not verification of professional licensing."
+            "description": "Defines the contact-address states excluded for an organization member."
           },
           "id": {
             "type": "string",
