@@ -44671,6 +44671,13 @@
             "description": "Monotonic inbound reply boundary used when marking a conversation handled.",
             "format": "int64"
           },
+          "lastInboundEventId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifier of the latest inbound activity when the source supplies one."
+          },
           "lastInboundAt": {
             "type": [
               "null",
@@ -55437,6 +55444,14 @@
           "createdAt": {
             "type": "string",
             "description": "UTC timestamp when this SMS event table row was created.",
+            "format": "date-time"
+          },
+          "modifiedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last persisted revision of this message.",
             "format": "date-time"
           },
           "queuedAt": {
