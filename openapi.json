@@ -52637,6 +52637,11 @@
       "OutboundPhoneNumberCapacity": {
         "type": "object",
         "properties": {
+          "calculatedAt": {
+            "type": "string",
+            "description": "Time at which the sender's usage and next slots were evaluated.",
+            "format": "date-time"
+          },
           "smsNextSlotAt": {
             "type": [
               "null",
