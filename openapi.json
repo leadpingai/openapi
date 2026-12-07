@@ -427,6 +427,180 @@
         }
       }
     },
+    "/analytics/my/sources/{sourceId}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get dashboard metrics for one source in the current organization.",
+        "operationId": "Analytics_GetSource",
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startAt",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endAt",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MetricsDashboardResponse"
+                    }
+                  ],
+                  "description": "Lead outcomes and channel activity for the selected organization or source."
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MetricsDashboardResponse"
+                    }
+                  ],
+                  "description": "Lead outcomes and channel activity for the selected organization or source."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MetricsDashboardResponse"
+                    }
+                  ],
+                  "description": "Lead outcomes and channel activity for the selected organization or source."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "connected",
+          "consequences": [
+            "read"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": false
+          }
+        }
+      }
+    },
     "/analytics/my/export": {
       "get": {
         "tags": [
@@ -41942,6 +42116,9 @@
             ],
             "description": "Connection selected by a control-flow action such as a weighted random split."
           },
+          "replyTimedOut": {
+            "type": "boolean"
+          },
           "startedAt": {
             "type": "string",
             "description": "UTC timestamp when processing started for this automation action run record.",
@@ -42110,6 +42287,10 @@
           "targetNodeId": {
             "type": "string",
             "description": "Graph node identifier where the connection ends."
+          },
+          "onTimeout": {
+            "type": "boolean",
+            "description": "Follow this connection only when the source step's reply window expires."
           },
           "weight": {
             "type": "integer",
@@ -45053,17 +45234,17 @@
       "CustomerAnalyticsResponse": {
         "type": "object",
         "properties": {
-          "includesDemoData": {
-            "type": "boolean",
-            "description": "Whether the report includes demo data, subject to the current display preference."
-          },
-          "leadOutcomes": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CustomerLeadOutcomes"
-              }
-            ],
-            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          "sourceMetrics": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SourceMetricsRow"
+                }
+              ],
+              "description": "Selected-period intake and conversions attributed to one configured source."
+            },
+            "description": "Lead intake and conversions for each configured source."
           },
           "range": {
             "allOf": [
@@ -45081,14 +45262,6 @@
             ],
             "description": "Summarizes an organization's primary lead, response, communication, and conversion KPIs for the selected period."
           },
-          "leadTrend": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CustomerLeadTrend"
-              }
-            ],
-            "description": "Measures lead creation, qualification, and conversion activity within one reporting time bucket."
-          },
           "responseMetrics": {
             "allOf": [
               {
@@ -45096,14 +45269,6 @@
               }
             ],
             "description": "Measures how quickly and consistently an organization responds to leads across supported communication channels."
-          },
-          "communicationUsage": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CustomerCommunicationUsage"
-              }
-            ],
-            "description": "Aggregates an organization's SMS, MMS, and calling activity, delivery outcomes, and billable usage over time."
           },
           "leadSources": {
             "type": "array",
@@ -45116,14 +45281,6 @@
               "description": "Attributes an organization's lead volume, qualification, and conversion outcomes to a specific acquisition source."
             },
             "description": "Collection of lead sources included with this Leadping customer analytics."
-          },
-          "automationHealth": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CustomerAutomationHealth"
-              }
-            ],
-            "description": "Summarizes automation coverage, execution success, failures, and workflows requiring organization attention."
           },
           "activationHealth": {
             "allOf": [
@@ -45149,6 +45306,49 @@
             "type": "string",
             "description": "Date and time when this Leadping customer analytics was generated.",
             "format": "date-time"
+          },
+          "sourceName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name of the source when the report covers a single source."
+          },
+          "includesDemoData": {
+            "type": "boolean",
+            "description": "Whether the report includes demo data, subject to the current display preference."
+          },
+          "leadOutcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          },
+          "leadTrend": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadTrend"
+              }
+            ],
+            "description": "Measures lead creation, qualification, and conversion activity within one reporting time bucket."
+          },
+          "communicationUsage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerCommunicationUsage"
+              }
+            ],
+            "description": "Aggregates an organization's SMS, MMS, and calling activity, delivery outcomes, and billable usage over time."
+          },
+          "automationHealth": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerAutomationHealth"
+              }
+            ],
+            "description": "Summarizes automation coverage, execution success, failures, and workflows requiring organization attention."
           }
         },
         "description": "Aggregates an organization's lead performance, response speed, communication usage, automation health, and activation insights."
@@ -49908,6 +50108,55 @@
           }
         },
         "description": "The editable fields of an organization message template."
+      },
+      "MetricsDashboardResponse": {
+        "type": "object",
+        "properties": {
+          "sourceName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name of the source when the report covers a single source."
+          },
+          "includesDemoData": {
+            "type": "boolean",
+            "description": "Whether the report includes demo data, subject to the current display preference."
+          },
+          "leadOutcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          },
+          "leadTrend": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadTrend"
+              }
+            ],
+            "description": "Measures lead creation, qualification, and conversion activity within one reporting time bucket."
+          },
+          "communicationUsage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerCommunicationUsage"
+              }
+            ],
+            "description": "Aggregates an organization's SMS, MMS, and calling activity, delivery outcomes, and billable usage over time."
+          },
+          "automationHealth": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerAutomationHealth"
+              }
+            ],
+            "description": "Summarizes automation coverage, execution success, failures, and workflows requiring organization attention."
+          }
+        },
+        "description": "Lead outcomes and channel activity for the selected organization or source."
       },
       "MobileDevicePreferences": {
         "type": "object",
@@ -56173,6 +56422,34 @@
         },
         "description": "Aggregates lead volume, conversion, delivery, and activity metrics attributed to a Leadping source over the requested reporting period."
       },
+      "SourceMetricsRow": {
+        "required": [
+          "sourceId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "leads": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errors": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "converted": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Selected-period intake and conversions attributed to one configured source."
+      },
       "SourceRequest": {
         "required": [
           "defaultTagIds",
@@ -57117,6 +57394,13 @@
               "string"
             ],
             "description": "Optional provider or customer identifier that uniquely identifies the recipient."
+          },
+          "suppressionEntryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The specific suppression entry selected for administrative release."
           },
           "phoneNumber": {
             "type": [
