@@ -41618,6 +41618,10 @@
       "AdminDemoPreferences": {
         "type": "object",
         "properties": {
+          "showOrganizationAdminControls": {
+            "type": "boolean",
+            "description": "Whether platform admin controls appear when viewing an organization."
+          },
           "showDemoData": {
             "type": "boolean",
             "description": "Whether demo records are included in the administrator's views."
@@ -41627,7 +41631,7 @@
             "description": "Whether demo records display a demo indicator."
           }
         },
-        "description": "Controls demo presentation for an individual platform admin."
+        "description": "Controls display preferences for an individual platform admin."
       },
       "AnalyticsBucketSize": {
         "enum": [
@@ -43860,6 +43864,7 @@
           "payment_processing_fee",
           "connection_action",
           "automation_run",
+          "market_lead",
           "ai_credit"
         ],
         "type": "string",
@@ -44504,6 +44509,82 @@
           }
         },
         "description": "Describes one durable diagnostic entry from the processing of a communication."
+      },
+      "CommunicationPerformance": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommunicationPerformancePoint"
+              }
+            ],
+            "description": "Communication outcomes over a reporting interval. Missing samples produce a null rate or average."
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CommunicationPerformancePoint"
+                }
+              ],
+              "description": "Communication outcomes over a reporting interval. Missing samples produce a null rate or average."
+            }
+          }
+        },
+        "description": "Period totals and daily or weekly communication trends."
+      },
+      "CommunicationPerformancePoint": {
+        "type": "object",
+        "properties": {
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "replies": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageResponseSeconds": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "answeredCalls": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageCallSeconds": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "textedLeads": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "optedOutLeads": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automatedOptOuts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "optOutPercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "Communication outcomes over a reporting interval. Missing samples produce a null rate or average."
       },
       "ComplianceUpdateRequest": {
         "type": "object",
@@ -45234,6 +45315,14 @@
       "CustomerAnalyticsResponse": {
         "type": "object",
         "properties": {
+          "performance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommunicationPerformance"
+              }
+            ],
+            "description": "Period totals and daily or weekly communication trends."
+          },
           "sourceMetrics": {
             "type": "array",
             "items": {
@@ -45245,6 +45334,18 @@
               "description": "Selected-period intake and conversions attributed to one configured source."
             },
             "description": "Lead intake and conversions for each configured source."
+          },
+          "userMetrics": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/UserMetricsRow"
+                }
+              ],
+              "description": "Outcomes for leads currently assigned to an organization user."
+            },
+            "description": "Selected-period lead outcomes by current assignee for each organization user."
           },
           "range": {
             "allOf": [
@@ -48095,6 +48196,36 @@
       "LeadMetadata": {
         "type": "object",
         "properties": {
+          "marketName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marketPoolName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marketId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marketPoolId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marketIntakeId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "sentiment": {
             "enum": [
               "Positive",
@@ -51888,7 +52019,7 @@
               "null",
               "integer"
             ],
-            "description": "Days to look back for possible duplicate leads across the organization. Zero disables detection.",
+            "description": "Days to look back when rejecting duplicate submissions across the organization. Zero allows duplicates.",
             "format": "int32"
           },
           "excludedStates": {
@@ -52054,7 +52185,7 @@
           },
           "duplicateLeadLookbackDays": {
             "type": "integer",
-            "description": "Days to look back for possible duplicate leads across the organization. Zero disables detection.",
+            "description": "Days to look back when rejecting duplicate submissions across the organization. Zero allows duplicates.",
             "format": "int32"
           },
           "excludedStates": {
@@ -56437,9 +56568,6 @@
           "sourceId": {
             "type": "string"
           },
-          "name": {
-            "type": "string"
-          },
           "leads": {
             "type": "integer",
             "format": "int32"
@@ -56451,6 +56579,17 @@
           "converted": {
             "type": "integer",
             "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "outcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
           }
         },
         "description": "Selected-period intake and conversions attributed to one configured source."
@@ -58203,7 +58342,8 @@
               "10dlc",
               "payment",
               "connection",
-              "automation"
+              "automation",
+              "markets"
             ],
             "type": [
               "null",
@@ -58231,6 +58371,7 @@
               "payment_processing_fee",
               "connection_action",
               "automation_run",
+              "market_lead",
               "ai_credit"
             ],
             "type": [
@@ -58392,7 +58533,8 @@
               "10dlc",
               "payment",
               "connection",
-              "automation"
+              "automation",
+              "markets"
             ],
             "type": [
               "null",
@@ -58420,6 +58562,7 @@
               "payment_processing_fee",
               "connection_action",
               "automation_run",
+              "market_lead",
               "ai_credit"
             ],
             "type": [
@@ -58511,7 +58654,8 @@
           "10dlc",
           "payment",
           "connection",
-          "automation"
+          "automation",
+          "markets"
         ],
         "type": "string",
         "description": "Identifies the messaging, calling, phone-number, lookup, or platform channel that generated billable usage."
@@ -59005,6 +59149,38 @@
         "type": "string",
         "description": "Identifies the preparation, availability, failure, expiration, or deletion stage of a Leadping user-data export."
       },
+      "UserMetricsRow": {
+        "required": [
+          "userId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "performance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommunicationPerformance"
+              }
+            ],
+            "description": "Period totals and daily or weekly communication trends."
+          },
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "outcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          }
+        },
+        "description": "Outcomes for leads currently assigned to an organization user."
+      },
       "UserNotificationPreferences": {
         "type": "object",
         "properties": {
@@ -59264,7 +59440,7 @@
                 "$ref": "#/components/schemas/AdminDemoPreferences"
               }
             ],
-            "description": "Controls demo presentation for an individual platform admin."
+            "description": "Controls display preferences for an individual platform admin."
           },
           "isDemo": {
             "type": "boolean",
