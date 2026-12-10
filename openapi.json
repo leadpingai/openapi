@@ -6753,7 +6753,7 @@
           "Automations"
         ],
         "summary": "Lists the leads currently enrolled in an automation that the caller can view.",
-        "description": "Each entry identifies a lead by ID and display name.",
+        "description": "Each entry includes the lead ID, display name, current lead status, phone number, and email address.",
         "operationId": "Automations_GetEnrolledLeads",
         "parameters": [
           {
@@ -6768,7 +6768,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The IDs and names of enrolled leads visible to the caller.",
+            "description": "Contact details and current lead status for enrolled leads visible to the caller.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6776,10 +6776,10 @@
                   "items": {
                     "allOf": [
                       {
-                        "$ref": "#/components/schemas/IdNamePair"
+                        "$ref": "#/components/schemas/AutomationEnrolledLead"
                       }
                     ],
-                    "description": "Provides a compact API reference to another resource using its stable identifier and human-readable display name."
+                    "description": "Contact details and current lead status for an enrolled lead."
                   }
                 }
               }
@@ -44082,6 +44082,44 @@
         },
         "description": "Recent persisted execution runs for an automation console."
       },
+      "AutomationEnrolledLead": {
+        "required": [
+          "id",
+          "name",
+          "status",
+          "phone",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "email"
+          }
+        },
+        "description": "Contact details and current lead status for an enrolled lead."
+      },
       "AutomationLeadAudience": {
         "required": [
           "organizationId",
@@ -52084,6 +52122,14 @@
             "type": "integer",
             "description": "Sends followed by a prospect reply within seven days and before another accepted send.",
             "format": "int32"
+          },
+          "medianReplyMinutes": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Median minutes from an accepted send to its first attributed reply, or null for no replies.",
+            "format": "double"
           }
         },
         "description": "Provider-accepted sends and attributed prospect replies for one template."
