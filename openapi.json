@@ -427,6 +427,202 @@
         }
       }
     },
+    "/analytics/my/message-templates": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get message template performance for the current organization.",
+        "description": "Counts provider-accepted sends in the reporting period and attributes the first prospect reply within seven days of a send.",
+        "operationId": "Analytics_GetMessageTemplates",
+        "parameters": [
+          {
+            "name": "startAt",
+            "in": "query",
+            "description": "The start of the reporting period.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endAt",
+            "in": "query",
+            "description": "The end of the reporting period.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Send and reply metrics grouped by message template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/MessageTemplateMetricsRow"
+                      }
+                    ],
+                    "description": "Provider-accepted sends and attributed prospect replies for one template."
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks permission for this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "connected",
+          "consequences": [
+            "read"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": false
+          }
+        }
+      }
+    },
     "/analytics/my/sources/{sourceId}": {
       "get": {
         "tags": [
@@ -466,18 +662,8 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Dashboard metrics for the selected source and reporting period.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/MetricsDashboardResponse"
-                    }
-                  ],
-                  "description": "Lead outcomes and channel activity for the selected organization or source."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -487,15 +673,26 @@
                   ],
                   "description": "Lead outcomes and channel activity for the selected organization or source."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/MetricsDashboardResponse"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "Lead outcomes and channel activity for the selected organization or source."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -530,7 +727,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -550,8 +747,29 @@
               }
             }
           },
+          "404": {
+            "description": "The requested resource was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -576,6 +794,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -941,7 +1180,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -966,6 +1205,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1189,7 +1449,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -1214,6 +1474,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1368,7 +1649,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -1393,6 +1674,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1534,7 +1836,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -1559,6 +1861,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -1771,7 +2094,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -1796,6 +2119,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -2021,7 +2365,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -2046,6 +2390,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -2271,7 +2636,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -2296,6 +2661,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -2521,7 +2907,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -2546,6 +2932,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -2771,7 +3178,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -2796,6 +3203,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -3079,12 +3507,13 @@
           "Automations"
         ],
         "summary": "Clones an automation as a disabled workflow in the same organization.",
-        "description": "The newly created, disabled copy of the automation.",
+        "description": "The Location header identifies the new workflow. Enable it separately when it is ready to run.",
         "operationId": "Automations_Clone",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The automation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -3092,20 +3521,36 @@
           }
         ],
         "requestBody": {
+          "description": "The name to assign to the copy.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CloneAutomationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CloneAutomationRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CloneAutomationRequest"
+                  }
+                ],
+                "description": "Supplies the name of the new, disabled copy of an automation."
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CloneAutomationRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CloneAutomationRequest"
+                  }
+                ],
+                "description": "Supplies the name of the new, disabled copy of an automation."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CloneAutomationRequest"
+                  }
+                ],
+                "description": "Supplies the name of the new, disabled copy of an automation."
               }
             }
           },
@@ -3124,16 +3569,6 @@
               }
             },
             "content": {
-              "text/plain": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/AutomationResponse"
-                    }
-                  ],
-                  "description": "Describes automation configuration data returned by Leadping."
-                }
-              },
               "application/json": {
                 "schema": {
                   "allOf": [
@@ -3143,15 +3578,26 @@
                   ],
                   "description": "Describes automation configuration data returned by Leadping."
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/AutomationResponse"
+                      "$ref": "#/components/schemas/ProblemDetails"
                     }
                   ],
-                  "description": "Describes automation configuration data returned by Leadping."
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -3186,7 +3632,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3206,8 +3652,50 @@
               }
             }
           },
+          "404": {
+            "description": "The requested resource was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -3232,6 +3720,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -4117,12 +4626,13 @@
           "Automations"
         ],
         "summary": "Get daily execution metrics for an automation over the selected local dates.",
-        "description": "Daily execution metrics grouped by date in the requested time zone.",
+        "description": "The start and end dates are inclusive. Select up to 365 days in a single reporting time zone.",
         "operationId": "Automations_GetMetrics",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The automation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -4131,6 +4641,7 @@
           {
             "name": "start",
             "in": "query",
+            "description": "The first local reporting date.",
             "required": true,
             "schema": {
               "type": "string",
@@ -4140,6 +4651,7 @@
           {
             "name": "end",
             "in": "query",
+            "description": "The last local reporting date.",
             "required": true,
             "schema": {
               "type": "string",
@@ -4149,6 +4661,7 @@
           {
             "name": "timeZoneId",
             "in": "query",
+            "description": "The time zone used to group runs into calendar days.",
             "schema": {
               "type": "string"
             }
@@ -4158,19 +4671,6 @@
           "200": {
             "description": "Daily execution metrics grouped by date in the requested time zone.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/AutomationMetricsDay"
-                      }
-                    ],
-                    "description": "Execution counts and measured duration for one local calendar day."
-                  }
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "array",
@@ -4183,18 +4683,26 @@
                     "description": "Execution counts and measured duration for one local calendar day."
                   }
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/AutomationMetricsDay"
-                      }
-                    ],
-                    "description": "Execution counts and measured duration for one local calendar day."
-                  }
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -4229,7 +4737,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4249,8 +4757,29 @@
               }
             }
           },
+          "404": {
+            "description": "The requested resource was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -4275,6 +4804,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -5282,7 +5832,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -5307,6 +5857,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -5485,7 +6056,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -5510,6 +6081,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -5569,19 +6161,9 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "True after open runs for the lead are cancelled.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "type": "boolean"
                 }
@@ -5618,7 +6200,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5638,8 +6220,29 @@
               }
             }
           },
+          "404": {
+            "description": "The requested resource was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -5664,6 +6267,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -5725,7 +6349,7 @@
                 "description": "Runs an automation for a server-resolved audience, omitting leads the user unchecked."
               }
             },
-            "text/json": {
+            "application/*+json": {
               "schema": {
                 "allOf": [
                   {
@@ -5735,7 +6359,7 @@
                 "description": "Runs an automation for a server-resolved audience, omitting leads the user unchecked."
               }
             },
-            "application/*+json": {
+            "text/json": {
               "schema": {
                 "allOf": [
                   {
@@ -5750,21 +6374,32 @@
         },
         "responses": {
           "202": {
-            "description": "Accepted",
+            "description": "True when the audience removal is queued.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "boolean"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "boolean"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -5799,7 +6434,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5819,8 +6454,50 @@
               }
             }
           },
+          "404": {
+            "description": "The requested resource was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -5845,6 +6522,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -5895,7 +6593,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "True after open runs for all enrolled leads are cancelled.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5934,7 +6632,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5976,7 +6674,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -6001,6 +6699,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -6138,7 +6857,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -6163,6 +6882,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -6339,7 +7079,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -6364,6 +7104,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -8016,21 +8777,32 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "True if the action was applied to the specified reply version.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "boolean"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "The request contains invalid values.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "boolean"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
                 }
               }
             }
@@ -8065,7 +8837,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8086,7 +8858,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -8111,6 +8883,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -8622,12 +9415,22 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CallRetryRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CallRetryRequest"
+                  }
+                ],
+                "description": "Schedules or clears a call retry for a conversation."
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CallRetryRequest"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CallRetryRequest"
+                  }
+                ],
+                "description": "Schedules or clears a call retry for a conversation."
               }
             }
           },
@@ -8758,7 +9561,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -8783,6 +9586,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -9124,7 +9948,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketIntakeReceipt"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MarketIntakeReceipt"
+                    }
+                  ],
+                  "description": "Identifies the resource accepted by the market."
                 }
               }
             }
@@ -9370,11 +10199,16 @@
             }
           },
           "202": {
-            "description": "Accepted",
+            "description": "The assigned market accepted the submission. The receipt contains the market lead ID.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketIntakeReceipt"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MarketIntakeReceipt"
+                    }
+                  ],
+                  "description": "Identifies the resource accepted by the market."
                 }
               }
             }
@@ -15358,7 +16192,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -15383,6 +16217,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -15553,7 +16408,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -15578,6 +16433,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -15608,6 +16484,186 @@
       }
     },
     "/message-templates/{id}": {
+      "get": {
+        "tags": [
+          "MessageTemplates"
+        ],
+        "summary": "Gets one message template in the current organization.",
+        "description": "Use the template identifier returned by the organization’s template list.",
+        "operationId": "MessageTemplates_Get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The message template identifier.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The matching message template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MessageTemplate"
+                    }
+                  ],
+                  "description": "A reusable message draft shared by an organization."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks permission for this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested resource was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "connected",
+          "consequences": [
+            "read"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": false
+          }
+        }
+      },
       "put": {
         "tags": [
           "MessageTemplates"
@@ -15782,7 +16838,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -15807,6 +16863,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -15936,7 +17013,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -15961,6 +17038,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -20558,7 +21656,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -20583,6 +21681,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -23266,7 +24385,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -23291,6 +24410,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -23475,7 +24615,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -23500,6 +24640,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -23698,7 +24859,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -23723,6 +24884,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -23913,7 +25095,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -23938,6 +25120,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -28345,21 +29548,9 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The number of scheduled text messages cancelled.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "type": "integer",
                   "format": "int32"
@@ -28397,7 +29588,7 @@
             }
           },
           "403": {
-            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "description": "The caller lacks permission for this operation.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -28418,7 +29609,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -28443,6 +29634,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -29665,6 +30877,27 @@
               }
             }
           },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
           "503": {
             "description": "The service required to complete the request is unavailable.",
             "content": {
@@ -29794,7 +31027,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -29819,6 +31052,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -30001,6 +31255,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -30204,6 +31479,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -37997,7 +39293,7 @@
             }
           },
           "429": {
-            "description": "The API rate limit for this account or client has been exceeded.",
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
             "headers": {
               "Retry-After": {
                 "description": "Number of seconds to wait before retrying the request.",
@@ -38022,6 +39318,27 @@
                   "type": "about:blank",
                   "title": "Too Many Requests",
                   "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
                   "detail": "The request could not be completed."
                 }
               }
@@ -42316,7 +43633,8 @@
         "type": "object",
         "properties": {
           "isDemo": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the appointment belongs to demo data."
           },
           "createdAt": {
             "type": [
@@ -42497,6 +43815,13 @@
       "AutomationActionRunRecord": {
         "type": "object",
         "properties": {
+          "messageTemplateId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Organization message template used for this SMS."
+          },
           "smsDelivery": {
             "type": [
               "null",
@@ -44897,7 +46222,8 @@
             "description": "When to offer this call again. Clear to remove the retry.",
             "format": "date-time"
           }
-        }
+        },
+        "description": "Schedules or clears a call retry for a conversation."
       },
       "ChangeBillingPlanRequest": {
         "required": [
@@ -44929,7 +46255,8 @@
             ],
             "description": "The name of the new automation."
           }
-        }
+        },
+        "description": "Supplies the name of the new, disabled copy of an automation."
       },
       "CommunicationConsoleEntry": {
         "type": "object",
@@ -50645,7 +51972,8 @@
             "type": "string",
             "description": "Identifier for the market intake receipt."
           }
-        }
+        },
+        "description": "Identifies the resource accepted by the market."
       },
       "MessageMediaAttachment": {
         "type": "object",
@@ -50701,6 +52029,22 @@
             "type": "string",
             "description": "Identifier for the message template."
           },
+          "createdAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC time when this template was created.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC time of the most recent change to the name, message, or enabled state.",
+            "format": "date-time"
+          },
           "name": {
             "type": "string",
             "description": "Name for the message template."
@@ -50715,6 +52059,34 @@
           }
         },
         "description": "A reusable message draft shared by an organization."
+      },
+      "MessageTemplateMetricsRow": {
+        "required": [
+          "templateId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "The identifier of the message template used for the send."
+          },
+          "name": {
+            "type": "string",
+            "description": "The current template name or its recorded name for a deleted template."
+          },
+          "sent": {
+            "type": "integer",
+            "description": "Provider-accepted template sends during the reporting period.",
+            "format": "int32"
+          },
+          "replied": {
+            "type": "integer",
+            "description": "Sends followed by a prospect reply within seven days and before another accepted send.",
+            "format": "int32"
+          }
+        },
+        "description": "Provider-accepted sends and attributed prospect replies for one template."
       },
       "MessageTemplateRequest": {
         "required": [
@@ -56148,6 +57520,13 @@
         ],
         "type": "object",
         "properties": {
+          "messageTemplateId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last message template inserted into the outgoing draft."
+          },
           "replyVersion": {
             "type": [
               "null",
