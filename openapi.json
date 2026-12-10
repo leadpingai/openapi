@@ -433,11 +433,13 @@
           "Analytics"
         ],
         "summary": "Get dashboard metrics for one source in the current organization.",
+        "description": "Returns the organization's dashboard metrics filtered to the selected lead source and date range.",
         "operationId": "Analytics_GetSource",
         "parameters": [
           {
             "name": "sourceId",
             "in": "path",
+            "description": "The lead source to report on.",
             "required": true,
             "schema": {
               "type": "string"
@@ -446,6 +448,7 @@
           {
             "name": "startAt",
             "in": "query",
+            "description": "Optional start of the reporting period.",
             "schema": {
               "type": "string",
               "format": "date-time"
@@ -454,6 +457,7 @@
           {
             "name": "endAt",
             "in": "query",
+            "description": "Optional end of the reporting period.",
             "schema": {
               "type": "string",
               "format": "date-time"
@@ -5541,11 +5545,13 @@
           "Automations"
         ],
         "summary": "Removes a selected lead from this automation.",
+        "description": "Cancels this lead's open runs for the selected automation.",
         "operationId": "Automations_RemoveLead",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The automation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -5554,6 +5560,7 @@
           {
             "name": "leadId",
             "in": "path",
+            "description": "The enrolled lead identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -5692,11 +5699,13 @@
           "Automations"
         ],
         "summary": "Queues removal of a selected audience from this automation.",
+        "description": "Returns 202 when the removal is queued. The background job cancels open runs for the selected leads.",
         "operationId": "Automations_RemoveAudience",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The automation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -5704,6 +5713,7 @@
           }
         ],
         "requestBody": {
+          "description": "The audience selection identifying which leads to remove.",
           "content": {
             "application/json": {
               "schema": {
@@ -5870,11 +5880,13 @@
           "Automations"
         ],
         "summary": "Removes all enrolled leads from this automation by cancelling their open runs.",
+        "description": "Applies to every enrolled lead in the selected automation. Use the single-lead operation to remove one enrollment.",
         "operationId": "Automations_RemoveAllLeads",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The automation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -7970,11 +7982,13 @@
           "Conversations"
         ],
         "summary": "Assign an inbox action at the observed conversation reply version.",
+        "description": "Returns false if the conversation's reply version has changed since the caller read it.",
         "operationId": "Conversations_SetInboxAction",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "The conversation identifier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -7983,6 +7997,7 @@
           {
             "name": "action",
             "in": "query",
+            "description": "The inbox action to assign.",
             "required": true,
             "schema": {
               "type": "string"
@@ -7991,6 +8006,7 @@
           {
             "name": "replyVersion",
             "in": "query",
+            "description": "The reply version observed when the action was selected.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -9103,6 +9119,16 @@
               }
             }
           },
+          "202": {
+            "description": "The assigned market accepted the submission. The receipt contains the market lead ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketIntakeReceipt"
+                }
+              }
+            }
+          },
           "400": {
             "description": "The request was invalid or malformed.",
             "content": {
@@ -9339,6 +9365,16 @@
                     }
                   ],
                   "description": "Describes lead data returned by Leadping."
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketIntakeReceipt"
                 }
               }
             }
@@ -19213,8 +19249,8 @@
         "tags": [
           "Suppressions"
         ],
-        "summary": "Create or reactivate a recipient suppression",
-        "description": "The result reflects the effective compliance state after normalization, organization scoping, and suppression-history checks.",
+        "summary": "Upsert a recipient suppression",
+        "description": "Creates the suppression if it does not exist. Matches within the current organization by channel, normalized\nrecipient and suppression source. A matching entry keeps its ID and is updated or reactivated according to\nthe suppression history. The created field reports whether this request inserted the entry.",
         "operationId": "Suppressions_Suppress",
         "requestBody": {
           "description": "The suppression entry request payload for the operation.",
@@ -19243,8 +19279,23 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "description": "A matching suppression already existed. The response contains created=false.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuppressionUpsertResponse"
+                    }
+                  ],
+                  "description": "The stored recipient suppression and the outcome of this write."
+                }
+              }
+            }
+          },
           "201": {
-            "description": "The suppression entry response was created successfully.",
+            "description": "A new suppression was inserted. The response contains created=true and Location identifies the entry.",
             "headers": {
               "Location": {
                 "description": "URL of the created resource.",
@@ -19259,10 +19310,10 @@
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/SuppressionEntryResponse"
+                      "$ref": "#/components/schemas/SuppressionUpsertResponse"
                     }
                   ],
-                  "description": "Describes a recipient suppression that prevents outreach through one or more communication channels."
+                  "description": "The stored recipient suppression and the outcome of this write."
                 }
               }
             }
@@ -28278,12 +28329,14 @@
         "tags": [
           "Sms"
         ],
-        "summary": "Cancel all scheduled",
+        "summary": "Cancel scheduled SMS messages for an organization.",
+        "description": "Returns the number of scheduled messages cancelled for the specified organization.",
         "operationId": "Sms_CancelAllScheduled",
         "parameters": [
           {
             "name": "organizationId",
             "in": "path",
+            "description": "The organization whose scheduled messages should be cancelled.",
             "required": true,
             "schema": {
               "type": "string"
@@ -50582,6 +50635,18 @@
         },
         "description": "Requests a manual browser call to a number entered by the agent."
       },
+      "MarketIntakeReceipt": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifier for the market intake receipt."
+          }
+        }
+      },
       "MessageMediaAttachment": {
         "type": "object",
         "properties": {
@@ -57113,6 +57178,13 @@
       "SourceResponse": {
         "type": "object",
         "properties": {
+          "marketId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Destination market for new submissions when attached."
+          },
           "isDemo": {
             "type": "boolean",
             "description": "Whether this record belongs to demo data."
@@ -58148,6 +58220,138 @@
           }
         },
         "description": "Describes a recipient suppression that prevents outreach through one or more communication channels."
+      },
+      "SuppressionUpsertResponse": {
+        "required": [
+          "created"
+        ],
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "boolean",
+            "description": "True when this request created the entry. False when a matching entry already existed."
+          },
+          "isDemo": {
+            "type": "boolean",
+            "description": "Whether this record belongs to demo data."
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Unique Leadping identifier for the suppression entry."
+          },
+          "organizationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifier of the organization that owns the suppression entry."
+          },
+          "recipientIdentifier": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Provider or customer identifier used to recognize the suppressed recipient."
+          },
+          "leadName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Display name of the associated lead, when available."
+          },
+          "leadEmail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The associated lead's email address, used for Gravatar fallback.",
+            "format": "email"
+          },
+          "leadAvatarUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The associated lead's profile image URL, when available.",
+            "format": "uri"
+          },
+          "normalizedPhoneNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Suppressed phone number normalized to a consistent format."
+          },
+          "normalizedEmail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Suppressed email address normalized for matching.",
+            "format": "email"
+          },
+          "channel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Communication channel affected by the suppression, such as SMS, voice, email, or all channels."
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "System or workflow that created the suppression."
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Current lifecycle state, such as active or released."
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Human-readable reason the recipient was suppressed or subsequently released."
+          },
+          "suppressedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC timestamp when the suppression became active.",
+            "format": "date-time"
+          },
+          "releasedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC timestamp when the suppression was released, or null while it remains active.",
+            "format": "date-time"
+          },
+          "audit": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SuppressionEntryAudit"
+                }
+              ],
+              "description": "Records one auditable change to a recipient suppression entry."
+            },
+            "description": "Chronological audit history of suppression and release changes."
+          }
+        },
+        "description": "The stored recipient suppression and the outcome of this write."
       },
       "TagRequest": {
         "type": "object",
@@ -60413,6 +60617,12 @@
     "description": "Leadping API documentation, authentication guide, concepts, and integration guidance.",
     "url": "https://leadping.ai/docs/api-reference"
   },
+  "x-provenance": {
+    "method": "published",
+    "publisher": "Leadping",
+    "source": "https://api.leadping.ai/openapi/v1.json"
+  },
+  "x-apis-json": "https://api.leadping.ai/apis.json",
   "webhooks": {
     "automationDelivery": {
       "summary": "Leadping automation webhook delivery",
