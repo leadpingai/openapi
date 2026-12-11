@@ -29293,6 +29293,139 @@
         }
       }
     },
+    "/sms/{smsEventId}/rewrite": {
+      "post": {
+        "tags": [
+          "Sms"
+        ],
+        "summary": "Draft a revision of a carrier-filtered outbound message.",
+        "operationId": "Sms_Rewrite",
+        "parameters": [
+          {
+            "name": "smsEventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "acting",
+          "consequences": [
+            "physical"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": true
+          }
+        }
+      }
+    },
     "/sms/files": {
       "post": {
         "tags": [
@@ -34675,6 +34808,199 @@
           "action-class": "acting",
           "consequences": [
             "safety-critical"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": true
+          }
+        }
+      }
+    },
+    "/organizations/{id}/calling": {
+      "put": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Update organization calling preferences.",
+        "operationId": "Organizations_UpdateCallingSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateCallingSettingsRequest"
+                  }
+                ],
+                "description": "Updates the supplied calling preferences and preserves omitted values."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateCallingSettingsRequest"
+                  }
+                ],
+                "description": "Updates the supplied calling preferences and preserves omitted values."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateCallingSettingsRequest"
+                  }
+                ],
+                "description": "Updates the supplied calling preferences and preserves omitted values."
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/OrganizationCallingSettings"
+                    }
+                  ],
+                  "description": "Organization preferences for call processing."
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/OrganizationCallingSettings"
+                    }
+                  ],
+                  "description": "Organization preferences for call processing."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/OrganizationCallingSettings"
+                    }
+                  ],
+                  "description": "Organization preferences for call processing."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "acting",
+          "consequences": [
+            "write"
           ],
           "subject": {
             "required": true
@@ -45664,6 +45990,9 @@
           "mms_message",
           "email_message",
           "voice_minute",
+          "call_analysis",
+          "call_recording_minute",
+          "call_transcription_minute",
           "call_attempt",
           "phone_number_month",
           "warmup_sms_segment",
@@ -45979,6 +46308,44 @@
       "CallEventTableRow": {
         "type": "object",
         "properties": {
+          "callRecordingFileId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "callAnalysis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "transcript": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "transcriptTurns": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CallTranscriptTurn"
+                }
+              ],
+              "description": "A consecutive run of finalized speech from one call audio track."
+            }
+          },
+          "callTranscriptionEnabled": {
+            "type": "boolean"
+          },
+          "transcriptUnavailable": {
+            "type": "boolean"
+          },
           "isDemo": {
             "type": "boolean",
             "description": "Whether this record belongs to demo data."
@@ -46262,6 +46629,38 @@
           }
         },
         "description": "Schedules or clears a call retry for a conversation."
+      },
+      "CallTranscriptTurn": {
+        "required": [
+          "id",
+          "speakerNumber",
+          "offset",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "speakerNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "offset": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "description": "A consecutive run of finalized speech from one call audio track."
       },
       "ChangeBillingPlanRequest": {
         "required": [
@@ -48471,6 +48870,13 @@
             ],
             "description": "Confirmed call talk time in seconds, when available.",
             "format": "int32"
+          },
+          "callRecordingFileId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Archived conversation audio available through the protected files endpoint."
           },
           "voicemailUrl": {
             "type": [
@@ -53166,6 +53572,24 @@
         },
         "description": "Customer-safe billing state for a Leadping organization."
       },
+      "OrganizationCallingSettings": {
+        "type": "object",
+        "properties": {
+          "callRecording": {
+            "type": "boolean",
+            "description": "Recording calls for playback."
+          },
+          "callTranscription": {
+            "type": "boolean",
+            "description": "Transcribing calls live and retaining the transcript after hangup."
+          },
+          "aiSummarization": {
+            "type": "boolean",
+            "description": "Generating AI summaries of completed calls."
+          }
+        },
+        "description": "Organization preferences for call processing."
+      },
       "OrganizationCompliancePolicy": {
         "type": "object",
         "properties": {
@@ -54041,6 +54465,14 @@
       "OrganizationResponse": {
         "type": "object",
         "properties": {
+          "callingSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationCallingSettings"
+              }
+            ],
+            "description": "Organization preferences for call processing."
+          },
           "automaticallyMarkAppointmentSet": {
             "type": "boolean",
             "description": "Sets the lead to Appointment set when an appointment is created."
@@ -60437,6 +60869,9 @@
               "mms_message",
               "email_message",
               "voice_minute",
+              "call_analysis",
+              "call_recording_minute",
+              "call_transcription_minute",
               "call_attempt",
               "phone_number_month",
               "warmup_sms_segment",
@@ -60628,6 +61063,9 @@
               "mms_message",
               "email_message",
               "voice_minute",
+              "call_analysis",
+              "call_recording_minute",
+              "call_transcription_minute",
               "call_attempt",
               "phone_number_month",
               "warmup_sms_segment",
@@ -60716,6 +61154,33 @@
         ],
         "type": "string",
         "description": "Classifies a wallet transaction as a debit, credit, refund, adjustment, deposit, or other balance movement."
+      },
+      "UpdateCallingSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "callRecording": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Recording calls for playback."
+          },
+          "callTranscription": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Transcribing calls live and retaining the transcript after hangup."
+          },
+          "aiSummarization": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Generating AI summaries of completed calls."
+          }
+        },
+        "description": "Updates the supplied calling preferences and preserves omitted values."
       },
       "UsageChannel": {
         "enum": [
@@ -61264,6 +61729,10 @@
       "UserNotificationPreferences": {
         "type": "object",
         "properties": {
+          "showLiveCaptions": {
+            "type": "boolean",
+            "description": "Show live captions by default when this user views a transcribed call."
+          },
           "incomingMessageSoundEnabled": {
             "type": "boolean",
             "description": "Play a sound in the Portal when an incoming text message arrives."
