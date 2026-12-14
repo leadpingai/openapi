@@ -48956,6 +48956,17 @@
             ],
             "description": "Automation run ID opened from this automation event."
           },
+          "isDuplicateSubmission": {
+            "type": "boolean",
+            "description": "Whether another submission matched this existing lead."
+          },
+          "automationOutcome": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Customer-visible outcome of the associated automation run."
+          },
           "automationTextFailure": {
             "type": [
               "null",
@@ -49815,7 +49826,7 @@
               "null",
               "string"
             ],
-            "description": "IANA or Windows time zone identifier used for local scheduling and reporting."
+            "description": "IANA time zone identifier used for local scheduling and reporting."
           },
           "phone": {
             "type": [
@@ -55105,6 +55116,11 @@
       },
       "OutboundDeliveryStatus": {
         "enum": [
+          "delayed",
+          "delivered",
+          "bounced",
+          "suppressed",
+          "complained",
           "pending",
           "scheduled",
           "reserved",
@@ -57063,7 +57079,7 @@
               "null",
               "string"
             ],
-            "description": "IANA or Windows time zone identifier used for local scheduling and reporting."
+            "description": "IANA time zone identifier used for local scheduling and reporting."
           },
           "timeZoneSource": {
             "type": [
