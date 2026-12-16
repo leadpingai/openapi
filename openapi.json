@@ -48013,6 +48013,7 @@
       "ConsentVerificationStatus": {
         "enum": [
           "Verified",
+          "Source consent",
           "SourceAttested",
           "Unverified",
           "Quarantined"
@@ -52407,6 +52408,10 @@
           "hasSourceSmsConsent": {
             "type": "boolean",
             "description": "Whether the source provides consent for manual quote calls and manual or automated quote texts to this recipient."
+          },
+          "hasAdminSourceConsent": {
+            "type": "boolean",
+            "description": "Whether a platform admin approved source consent specifically for this lead and phone."
           },
           "hasFileAttestation": {
             "type": "boolean",
