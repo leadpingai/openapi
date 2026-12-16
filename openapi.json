@@ -48009,6 +48009,7 @@
       "ConsentVerificationStatus": {
         "enum": [
           "Verified",
+          "SourceAttested",
           "Unverified",
           "Quarantined"
         ],
@@ -52403,6 +52404,10 @@
             "type": "boolean",
             "description": "Whether the source provides consent for manual quote calls and manual or automated quote texts to this recipient."
           },
+          "hasFileAttestation": {
+            "type": "boolean",
+            "description": "Whether the uploader attested to automated quote texts for this phone."
+          },
           "possibleDuplicate": {
             "type": [
               "null",
@@ -52640,6 +52645,13 @@
             ],
             "description": "UTC timestamp when the processing stage last changed.",
             "format": "date-time"
+          },
+          "automationNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of the distinct automations in which this lead is currently enrolled."
           },
           "tags": {
             "type": "array",
@@ -53394,6 +53406,13 @@
       "LeadTableRow": {
         "type": "object",
         "properties": {
+          "automationNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of the automations in which this lead is currently enrolled."
+          },
           "sentiment": {
             "enum": [
               "Positive",
