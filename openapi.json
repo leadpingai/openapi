@@ -44718,6 +44718,10 @@
             "type": "boolean",
             "description": "Whether platform admin controls appear when viewing an organization."
           },
+          "showOverviewFinancials": {
+            "type": "boolean",
+            "description": "Whether financial metrics appear on the platform overview."
+          },
           "showDemoData": {
             "type": "boolean",
             "description": "Whether demo records are included in the administrator's views."
