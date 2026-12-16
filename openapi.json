@@ -1,7 +1,7 @@
 {
   "openapi": "3.2.0",
   "info": {
-    "title": "Leadping API",
+    "title": "Leadping Lead Management API",
     "description": "The Leadping API helps businesses capture and manage leads, automate follow-up, send SMS and MMS messages, place calls, track conversations, enforce contact suppression, and analyze communication workflows. Use this OpenAPI 3.2 contract to integrate lead sources, build organization tools, or generate a typed API client. Authenticate protected operations with a Leadping user access token or WorkOS organization API key. Lead intake operations also accept a Leadping source key.",
     "termsOfService": "https://leadping.ai/docs/terms-of-service",
     "contact": {
@@ -26,14 +26,22 @@
     "/.well-known/agent-card.json": {
       "get": {
         "tags": [
-          "Leadping.Api"
+          "Agents"
         ],
         "summary": "Get the Leadping A2A Agent Card",
         "description": "Returns Leadping's public A2A Agent Card, including protocol capabilities, authentication requirements, input and output modes, and supported skills.",
         "operationId": "A2A_GetAgentCard",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "The public Agent Card describing Leadping's A2A interface.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A2A Agent Card with supported interfaces, capabilities and skills."
+                }
+              }
+            }
           },
           "429": {
             "description": "The API rate limit for this account or client has been exceeded.",
@@ -89,14 +97,39 @@
     "/a2a": {
       "post": {
         "tags": [
-          "Leadping.Api"
+          "Agents"
         ],
-        "summary": "Handle an A2A request",
+        "summary": "Submit an A2A JSON-RPC request",
         "description": "Send authenticated A2A JSON-RPC requests to Leadping through the API to access supported agent operations and integrate them into your agent workflows.",
         "operationId": "A2A_HandleRequest",
+        "requestBody": {
+          "description": "JSON-RPC request for a method supported by the Leadping agent.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "JSON-RPC 2.0 envelope with the method, request ID and method parameters."
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "A JSON-RPC response or a stream of events for a streaming method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "JSON-RPC response containing a result or an error."
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "401": {
             "description": "Authentication credentials are missing or invalid.",
@@ -432,7 +465,7 @@
         "tags": [
           "Analytics"
         ],
-        "summary": "Get message template performance for the current organization.",
+        "summary": "Get message template performance",
         "description": "Counts provider-accepted sends in the reporting period and attributes the first prospect reply within seven days of a send.",
         "operationId": "Analytics_GetMessageTemplates",
         "parameters": [
@@ -628,8 +661,8 @@
         "tags": [
           "Analytics"
         ],
-        "summary": "Get dashboard metrics for one source in the current organization.",
-        "description": "Returns the organization's dashboard metrics filtered to the selected lead source and date range.",
+        "summary": "Get dashboard metrics for a lead source",
+        "description": "Returns dashboard metrics for leads from a single source within the selected date range in the current organization.",
         "operationId": "Analytics_GetSource",
         "parameters": [
           {
@@ -1078,7 +1111,7 @@
         "tags": [
           "Appointments"
         ],
-        "summary": "Get an appointment.",
+        "summary": "Get a callback appointment by ID.",
         "description": "Retrieve a callback appointment and its history by ID in Leadping. The signed-in user must have access to the associated lead and organization.",
         "operationId": "Appointments_Get",
         "parameters": [
@@ -1258,7 +1291,7 @@
         "tags": [
           "Appointments"
         ],
-        "summary": "Update an appointment.",
+        "summary": "Update a callback appointment.",
         "description": "Edit an existing callback appointment in Leadping. Include the revision you last retrieved so the API can detect changes made since you viewed it.",
         "operationId": "Appointments_Update",
         "parameters": [
@@ -1530,7 +1563,7 @@
           "Appointments"
         ],
         "summary": "Check booked times for a lead assignee",
-        "description": "Look up appointment times already booked for a lead’s selected assignee in Leadping before choosing a time for a new or rescheduled callback.",
+        "description": "Returns Leadping bookings and external busy intervals for the selected assignee. External intervals contain no calendar event details.",
         "operationId": "Appointments_BookedTimes",
         "parameters": [
           {
@@ -1729,7 +1762,7 @@
         "tags": [
           "Appointments"
         ],
-        "summary": "List appointments.",
+        "summary": "List scheduled callback appointments.",
         "description": "List callback appointments the signed-in user can access in Leadping. Filter by lead, reminder, or appointment status to narrow the results.",
         "operationId": "Appointments_List",
         "parameters": [
@@ -1914,7 +1947,7 @@
         "tags": [
           "Appointments"
         ],
-        "summary": "Create an appointment.",
+        "summary": "Schedule a callback for a lead.",
         "description": "Schedule a callback for a lead through the Leadping API. Set the appointment time, assign the agent responsible for the call, and configure its reminder.",
         "operationId": "Appointments_Create",
         "requestBody": {
@@ -2174,9 +2207,280 @@
         "tags": [
           "Appointments"
         ],
-        "summary": "Complete an appointment.",
-        "description": "Mark a callback appointment as completed in Leadping. Supply the expected revision so the API can detect another user’s changes before recording completion.",
+        "summary": "Mark a callback appointment complete.",
+        "description": "Mark a callback appointment as completed. Include the expected revision so Leadping can detect changes made by another user.",
         "operationId": "Appointments_Complete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The appointment identifier.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The expected appointment revision.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AppointmentActionRequest"
+                  }
+                ],
+                "description": "Protects appointment actions against concurrent edits."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AppointmentActionRequest"
+                  }
+                ],
+                "description": "Protects appointment actions against concurrent edits."
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The request completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AppointmentResponse"
+                    }
+                  ],
+                  "description": "An appointment visible to the current user, with history populated on detail requests."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The appointment request is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record could not be found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current resource state prevents this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request uses an unsupported content type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Request Failed",
+                  "status": 415,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The rate limit was exceeded. Retry after the interval in the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error prevented the server from completing the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "acting",
+          "consequences": [
+            "write"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": true
+          }
+        }
+      }
+    },
+    "/appointments/{id}/no-show": {
+      "post": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Record an appointment no-show.",
+        "description": "Mark a callback as missed after its scheduled start time. Include the expected appointment revision to detect concurrent edits.",
+        "operationId": "Appointments_MarkNoShow",
         "parameters": [
           {
             "name": "id",
@@ -2445,7 +2749,7 @@
         "tags": [
           "Appointments"
         ],
-        "summary": "Cancel an appointment.",
+        "summary": "Cancel a callback appointment.",
         "description": "Cancel a Leadping callback appointment and invalidate reminders that have yet to be sent. Include the expected revision to detect concurrent changes.",
         "operationId": "Appointments_Cancel",
         "parameters": [
@@ -3258,7 +3562,7 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Create an organization lead follow-up automation",
+        "summary": "Create a lead follow-up automation",
         "description": "Creates an automation for current-organization leads, configuring triggers, message steps, and follow-up behavior.",
         "operationId": "Automations_Create",
         "requestBody": {
@@ -3506,8 +3810,8 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Clones an automation as a disabled workflow in the same organization.",
-        "description": "The Location header identifies the new workflow. Enable it separately when it is ready to run.",
+        "summary": "Clone an automation",
+        "description": "Create a disabled copy of an automation in the same organization. Use the Location header to review the copy before enabling it.",
         "operationId": "Automations_Clone",
         "parameters": [
           {
@@ -3775,7 +4079,7 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Update an organization lead follow-up automation",
+        "summary": "Update a lead follow-up automation",
         "description": "Updates an automation for current-organization leads, changing triggers, message steps, routing, or active follow-up settings.",
         "operationId": "Automations_Update",
         "parameters": [
@@ -4224,7 +4528,7 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Delete an organization lead follow-up automation",
+        "summary": "Delete a lead follow-up automation",
         "description": "Deletes an automation for the current organization so it no longer schedules follow-up or routing work for captured leads.",
         "operationId": "Automations_Delete",
         "parameters": [
@@ -4422,7 +4726,7 @@
         "tags": [
           "Automations"
         ],
-        "summary": "List automation runs.",
+        "summary": "List runs for an automation.",
         "description": "Returns recent execution history for the specified automation in the current organization, including run state and console details.",
         "operationId": "Automations_GetRuns",
         "parameters": [
@@ -4625,8 +4929,8 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Get daily execution metrics for an automation over the selected local dates.",
-        "description": "The start and end dates are inclusive. Select up to 365 days in a single reporting time zone.",
+        "summary": "Get daily automation metrics",
+        "description": "Select up to 365 days of automation metrics in a single reporting time zone. Both the start and end dates are inclusive.",
         "operationId": "Automations_GetMetrics",
         "parameters": [
           {
@@ -4859,7 +5163,7 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Get an automation run.",
+        "summary": "Get a specific automation run.",
         "description": "Returns the specified persisted execution run for an automation in the current organization, including its current console state.",
         "operationId": "Automations_GetRun",
         "parameters": [
@@ -5311,7 +5615,7 @@
           "Automations"
         ],
         "summary": "Preview a lead follow-up automation",
-        "description": "Preview matched automation steps and messages for a sample lead without creating follow-up events, or use validate_only to check the automation configuration.",
+        "description": "Preview matching steps and messages for a sample lead without creating follow-up events, or use validate_only to check the configuration.",
         "operationId": "Automations_Preview",
         "parameters": [
           {
@@ -5559,8 +5863,8 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Runs an automation through its Manual trigger.",
-        "description": "Starts the specified automation through its manual trigger and returns the newly created execution record.",
+        "summary": "Run an automation manually",
+        "description": "Start an automation through its manual trigger and use the returned execution record to track the progress of the new run.",
         "operationId": "Automations_RunManual",
         "parameters": [
           {
@@ -5912,7 +6216,7 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Queues a bulk run for the authorized lead audience.",
+        "summary": "Run an automation for a group of leads",
         "description": "Queue a Leadping automation for a group of leads in one request. The bulk run uses the lead audience the current user is authorized to select.",
         "operationId": "Automations_RunForAudience",
         "parameters": [
@@ -6136,8 +6440,8 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Removes a selected lead from this automation.",
-        "description": "Cancels this lead's open runs for the selected automation.",
+        "summary": "Remove a lead from an automation",
+        "description": "Cancels the selected lead's open runs for this automation. Runs for other leads in the same automation continue.",
         "operationId": "Automations_RemoveLead",
         "parameters": [
           {
@@ -6322,8 +6626,8 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Queues removal of a selected audience from this automation.",
-        "description": "Returns 202 when the removal is queued. The background job cancels open runs for the selected leads.",
+        "summary": "Remove selected leads from an automation",
+        "description": "Returns 202 when the removal is queued. The background job then cancels open runs for the selected leads in this automation.",
         "operationId": "Automations_RemoveAudience",
         "parameters": [
           {
@@ -6577,8 +6881,8 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Removes all enrolled leads from this automation by cancelling their open runs.",
-        "description": "Applies to every enrolled lead in the selected automation. Use the single-lead operation to remove one enrollment.",
+        "summary": "Remove all leads from an automation",
+        "description": "Cancel all open runs for every lead enrolled in the selected automation. To remove just one lead, use the single-lead operation.",
         "operationId": "Automations_RemoveAllLeads",
         "parameters": [
           {
@@ -6752,8 +7056,8 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Lists the leads currently enrolled in an automation that the caller can view.",
-        "description": "Each entry includes the lead ID, display name, current lead status, phone number, and email address.",
+        "summary": "List leads enrolled in an automation",
+        "description": "Lists leads in the automation with their identifiers, display names, current lead statuses, phone numbers and email addresses.",
         "operationId": "Automations_GetEnrolledLeads",
         "parameters": [
           {
@@ -7175,7 +7479,7 @@
                         "$ref": "#/components/schemas/BlogArticleResponse"
                       }
                     ],
-                    "description": "Represents a blog article response."
+                    "description": "Published article content, author, publication dates and search metadata."
                   }
                 }
               }
@@ -7283,7 +7587,7 @@
                       "$ref": "#/components/schemas/BlogArticleResponse"
                     }
                   ],
-                  "description": "Represents a blog article response."
+                  "description": "Published article content, author, publication dates and search metadata."
                 }
               }
             }
@@ -7708,8 +8012,8 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Get current manual call and text eligibility for a lead.",
-        "description": "Evaluates current contact hours, suppression, and consent rules for the lead without initiating contact.",
+        "summary": "Check a lead’s call and SMS eligibility",
+        "description": "Check whether you can manually call or text a lead under current contact hours, suppression and consent rules without contacting the lead.",
         "operationId": "Conversations_GetLeadContactability",
         "parameters": [
           {
@@ -7911,7 +8215,7 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Get an inbox conversation.",
+        "summary": "Get an inbox conversation by ID.",
         "description": "Returns a conversation accessible to the current user, including its current event version for tracking inbox updates.",
         "operationId": "Conversations_Get",
         "parameters": [
@@ -8115,7 +8419,7 @@
           "Conversations"
         ],
         "summary": "Check SMS and call readiness",
-        "description": "Checks outbound sender readiness for an accessible conversation without sending a message or placing a call.",
+        "description": "Check whether the outbound sender is ready for SMS and calls in a conversation you can access, without sending a message or placing a call.",
         "operationId": "Conversations_GetOutboundReadiness",
         "parameters": [
           {
@@ -8742,8 +9046,8 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Assign an inbox action at the observed conversation reply version.",
-        "description": "Returns false if the conversation's reply version has changed since the caller read it.",
+        "summary": "Assign an inbox action",
+        "description": "Returns false if the conversation's reply version has changed since the caller read it. Refresh the conversation before retrying.",
         "operationId": "Conversations_SetInboxAction",
         "parameters": [
           {
@@ -9396,7 +9700,7 @@
         "tags": [
           "Conversations"
         ],
-        "summary": "Reschedule a manual call",
+        "summary": "Reschedule a manual call for a conversation",
         "description": "Set the next manual call time for a Leadping conversation. The update applies only if the retry time still matches the one you last saw.",
         "operationId": "Conversations_SetRetry",
         "parameters": [
@@ -9884,6 +10188,776 @@
         }
       }
     },
+    "/google-calendar": {
+      "get": {
+        "tags": [
+          "GoogleCalendar"
+        ],
+        "summary": "Get Google Calendar connection settings.",
+        "description": "Returns the current user's connection status, available calendars and appointment calendar selections in this organization.",
+        "operationId": "GoogleCalendar_Get",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CalendarSettings"
+                    }
+                  ],
+                  "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CalendarSettings"
+                    }
+                  ],
+                  "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CalendarSettings"
+                    }
+                  ],
+                  "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "connected",
+          "consequences": [
+            "read"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": false
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "GoogleCalendar"
+        ],
+        "summary": "Update Google Calendar selections.",
+        "description": "Choose the destination for callback appointments and the calendars to check for scheduling conflicts for the current user.",
+        "operationId": "GoogleCalendar_Update",
+        "requestBody": {
+          "description": "Destination calendar and calendars to check for conflicts.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CalendarSettings"
+                  }
+                ],
+                "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CalendarSettings"
+                  }
+                ],
+                "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CalendarSettings"
+                  }
+                ],
+                "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CalendarSettings"
+                    }
+                  ],
+                  "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CalendarSettings"
+                    }
+                  ],
+                  "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CalendarSettings"
+                    }
+                  ],
+                  "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "acting",
+          "consequences": [
+            "write"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": true
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "GoogleCalendar"
+        ],
+        "summary": "Disconnect Google Calendar from Leadping.",
+        "description": "Removes the current user's Google Calendar connection for this organization. Return to authorization to connect again.",
+        "operationId": "GoogleCalendar_Disconnect",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "acting",
+          "consequences": [
+            "safety-critical"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": true
+          }
+        }
+      }
+    },
+    "/google-calendar/authorize": {
+      "get": {
+        "tags": [
+          "GoogleCalendar"
+        ],
+        "summary": "Start Google Calendar authorization.",
+        "description": "Returns the Google authorization URL for the current user. Open it in the same browser to preserve the callback correlation cookie.",
+        "operationId": "GoogleCalendar_Authorize",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/OAuthAuthorizationResponse"
+                    }
+                  ],
+                  "description": "Provides the provider authorization URL and state needed to continue a secure OAuth connection flow from Leadping."
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/OAuthAuthorizationResponse"
+                    }
+                  ],
+                  "description": "Provides the provider authorization URL and state needed to continue a secure OAuth connection flow from Leadping."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/OAuthAuthorizationResponse"
+                    }
+                  ],
+                  "description": "Provides the provider authorization URL and state needed to continue a secure OAuth connection flow from Leadping."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication credentials are missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer authentication challenge returned when credentials are missing or invalid.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user or organization does not have permission to perform this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-agentic-access": {
+          "action-class": "connected",
+          "consequences": [
+            "read"
+          ],
+          "subject": {
+            "required": true
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": false
+          }
+        }
+      }
+    },
+    "/google-calendar/webhook": {
+      "post": {
+        "tags": [
+          "GoogleCalendar"
+        ],
+        "summary": "Receive Google Calendar notifications",
+        "description": "Checks the Google channel ID, resource ID, channel token and resource state from the request headers before accepting a calendar change notification.",
+        "operationId": "GoogleCalendar_Webhook",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [ ],
+        "x-agentic-access": {
+          "action-class": "acting",
+          "consequences": [
+            "physical"
+          ],
+          "subject": {
+            "required": false
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": true
+          }
+        }
+      }
+    },
+    "/google-calendar/callback": {
+      "get": {
+        "tags": [
+          "GoogleCalendar"
+        ],
+        "summary": "Complete Google Calendar authorization.",
+        "description": "Validates the browser authorization state and redirects to the profile page with the connection result in the calendar query parameter.",
+        "operationId": "GoogleCalendar_Callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Authorization code returned by Google after consent.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Correlation value issued when authorization started.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Found",
+            "headers": {
+              "Location": {
+                "description": "Temporary URL to which the client is redirected.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API rate limit for this account or client has been exceeded.",
+            "headers": {
+              "Retry-After": {
+                "description": "Number of seconds to wait before retrying the request.",
+                "schema": {
+                  "minimum": 0,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ],
+                  "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "The request could not be completed."
+                }
+              }
+            }
+          }
+        },
+        "security": [ ],
+        "x-agentic-access": {
+          "action-class": "connected",
+          "consequences": [
+            "read"
+          ],
+          "subject": {
+            "required": false
+          },
+          "authorization": {
+            "source": "OpenAPI security requirements",
+            "audience": "https://api.leadping.ai"
+          },
+          "audit": {
+            "recommended": false
+          }
+        }
+      }
+    },
     "/leads": {
       "post": {
         "tags": [
@@ -9938,7 +11012,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -9953,7 +11027,7 @@
                       "$ref": "#/components/schemas/MarketIntakeReceipt"
                     }
                   ],
-                  "description": "Identifies the resource accepted by the market."
+                  "description": "Identifier of the resource accepted by the market intake endpoint."
                 }
               }
             }
@@ -10193,7 +11267,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -10208,7 +11282,7 @@
                       "$ref": "#/components/schemas/MarketIntakeReceipt"
                     }
                   ],
-                  "description": "Identifies the resource accepted by the market."
+                  "description": "Identifier of the resource accepted by the market intake endpoint."
                 }
               }
             }
@@ -10400,7 +11474,7 @@
           "Leads"
         ],
         "summary": "Request a lead phone identity lookup",
-        "description": "Queue a new, billable phone identity lookup for a lead you can access. The API returns the lead once the request is accepted and runs the lookup asynchronously.",
+        "description": "Queue a billable phone identity lookup for a lead. Leadping returns the lead when it accepts the request and runs the lookup in the background.",
         "operationId": "Leads_QueuePhoneLookupForCurrentUser",
         "parameters": [
           {
@@ -10424,7 +11498,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -10602,7 +11676,7 @@
         "tags": [
           "Leads"
         ],
-        "summary": "Get an organization lead record for current user",
+        "summary": "Get a lead by ID",
         "description": "Returns one lead visible to the current user, including communication details, status, source, and follow-up context.",
         "operationId": "Leads_GetForCurrentUser",
         "parameters": [
@@ -10627,7 +11701,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -10854,7 +11928,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -11446,7 +12520,7 @@
           "Leads"
         ],
         "summary": "Archive an organization lead record by ID",
-        "description": "Archive a lead to remove it from active pipeline views while preserving communication and event history. An optional request body supplies the archive reason.",
+        "description": "Remove a lead from active pipeline views while keeping its communication and event history. Include an optional archive reason in the request body.",
         "operationId": "Leads_Archive",
         "parameters": [
           {
@@ -11503,7 +12577,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -11732,7 +12806,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -11910,7 +12984,7 @@
         "tags": [
           "Leads"
         ],
-        "summary": "List organization lead records for current user",
+        "summary": "List leads in the current organization",
         "description": "Lists leads visible to the current user with paging, sorting, filters, tags, and archive status for pipeline review.",
         "operationId": "Leads_GetAllForCurrentUser",
         "parameters": [
@@ -12237,7 +13311,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -12485,7 +13559,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -12718,7 +13792,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -12896,8 +13970,8 @@
         "tags": [
           "Leads"
         ],
-        "summary": "Update lead assignment.",
-        "description": "Assigns the lead to an active member of the current organization, or returns it to the unassigned queue.",
+        "summary": "Update the agent assigned to a lead.",
+        "description": "Assign a lead to an active member of the current organization or clear the assignment to return the lead to the unassigned queue.",
         "operationId": "Leads_Assign",
         "parameters": [
           {
@@ -12947,7 +14021,7 @@
                       "$ref": "#/components/schemas/LeadResponse"
                     }
                   ],
-                  "description": "Describes lead data returned by Leadping."
+                  "description": "Lead contact details, source attribution and current workflow status."
                 }
               }
             }
@@ -13146,8 +14220,8 @@
         "tags": [
           "LeadStatusChanges"
         ],
-        "summary": "Set a lead's current status",
-        "description": "Sets the lead's current structured status and records the change for audit, automation, and reporting.",
+        "summary": "Set the current status of a lead",
+        "description": "Sets the lead's current structured status and records the status change for audit history, automation triggers and reporting.",
         "operationId": "LeadStatusChanges_SetCurrent",
         "parameters": [
           {
@@ -13903,10 +14977,7 @@
         ],
         "responses": {
           "204": {
-            "description": "The lead status change was successfully deleted.",
-            "content": {
-              "application/json": { }
-            }
+            "description": "The lead status change was successfully deleted."
           },
           "400": {
             "description": "The request contains invalid values or fails validation.",
@@ -14363,7 +15434,7 @@
           "LeadStatusChanges"
         ],
         "summary": "List a lead's status history",
-        "description": "Lists lead status change outcome history for one lead, including prior outcomes, notes, follow-up context, timestamps, and actor details used for audit review.",
+        "description": "Review status changes for one lead, including previous outcomes, notes, follow-up details, timestamps and the person who made each change.",
         "operationId": "LeadStatusChanges_GetByLeadId",
         "parameters": [
           {
@@ -14771,8 +15842,8 @@
         "tags": [
           "LeadStatusChanges"
         ],
-        "summary": "List due follow-ups.",
-        "description": "Returns a paginated list of current incomplete follow-ups with lead assignment and organization access enforced, with the option to include upcoming follow-ups.",
+        "summary": "List leads due for follow-up.",
+        "description": "List incomplete follow-ups for leads you can access, one page at a time. You can include upcoming follow-ups alongside those already due.",
         "operationId": "LeadStatusChanges_GetFollowUps",
         "parameters": [
           {
@@ -14982,7 +16053,7 @@
         "tags": [
           "LeadStatusChanges"
         ],
-        "summary": "Update a lead follow-up.",
+        "summary": "Update a lead's follow-up schedule.",
         "description": "Completes or reschedules a lead's follow-up using the version observed by the client. Returns a conflict if the follow-up has changed.",
         "operationId": "LeadStatusChanges_UpdateFollowUp",
         "parameters": [
@@ -15426,7 +16497,7 @@
           "LeadStatuses"
         ],
         "summary": "Create an organization lead status",
-        "description": "Creates a reusable lead status for the current organization to categorize, organize, and track leads consistently throughout its sales and follow-up workflow.",
+        "description": "Create a reusable lead status for your organization so team members can categorize leads and track their progress through follow-up.",
         "operationId": "LeadStatuses_Create",
         "requestBody": {
           "description": "The lead status name, color, and display order to create.",
@@ -16119,8 +17190,8 @@
         "tags": [
           "MessageTemplates"
         ],
-        "summary": "Lists organization templates, including disabled templates.",
-        "description": "Retrieve your organization’s Leadping message templates in one request. The list includes enabled templates as well as templates that are currently disabled.",
+        "summary": "List organization message templates",
+        "description": "Retrieve all message templates for the current organization in one request, including both enabled and disabled templates.",
         "operationId": "MessageTemplates_GetAll",
         "responses": {
           "200": {
@@ -16488,8 +17559,8 @@
         "tags": [
           "MessageTemplates"
         ],
-        "summary": "Gets one message template in the current organization.",
-        "description": "Use the template identifier returned by the organization’s template list.",
+        "summary": "Get a message template by ID",
+        "description": "Retrieve one reusable message draft using the template identifier returned by the organization’s template list.",
         "operationId": "MessageTemplates_Get",
         "parameters": [
           {
@@ -17556,7 +18627,7 @@
           "Notifications"
         ],
         "summary": "Get unread notifications for current user",
-        "description": "Returns the current user's unread notification count for badge updates and notification center state.",
+        "description": "Returns the current user's unread notification count. Use it to refresh the badge without fetching the full notification list.",
         "operationId": "Notifications_GetUnreadCount",
         "responses": {
           "200": {
@@ -19083,7 +20154,7 @@
                       "$ref": "#/components/schemas/SourceResponse"
                     }
                   ],
-                  "description": "Describes lead source data returned by Leadping."
+                  "description": "Lead source configuration and identifying information for attribution."
                 }
               }
             }
@@ -19305,7 +20376,7 @@
                       "$ref": "#/components/schemas/SourceResponse"
                     }
                   ],
-                  "description": "Describes lead source data returned by Leadping."
+                  "description": "Lead source configuration and identifying information for attribution."
                 }
               }
             }
@@ -19482,7 +20553,7 @@
           "Sources"
         ],
         "summary": "Delete an organization lead intake source",
-        "description": "Deletes a lead source from the current organization so it can no longer accept or route newly captured leads.",
+        "description": "Delete a lead source from the current organization to stop it from accepting new leads or routing them to the sales team.",
         "operationId": "Sources_Delete",
         "parameters": [
           {
@@ -19875,7 +20946,7 @@
         "tags": [
           "Sources"
         ],
-        "summary": "List organization lead intake sources for user",
+        "summary": "List lead intake sources",
         "description": "Lists current-user lead sources with paging, sorting, and filters for intake configuration and routing review.",
         "operationId": "Sources_GetAllForCurrentUser",
         "requestBody": {
@@ -20348,10 +21419,10 @@
           "Suppressions"
         ],
         "summary": "Upsert a recipient suppression",
-        "description": "Creates the suppression if it does not exist. Matches within the current organization by channel, normalized\nrecipient and suppression source. A matching entry keeps its ID and is updated or reactivated according to\nthe suppression history. The created field reports whether this request inserted the entry.",
+        "description": "Create, update or reactivate a suppression in the current organization. Matching entries keep their ID, and created is true only for new entries.",
         "operationId": "Suppressions_Suppress",
         "requestBody": {
-          "description": "The suppression entry request payload for the operation.",
+          "description": "Leadping matches entries by channel, normalized recipient and suppression source within the current organization.",
           "content": {
             "application/json": {
               "schema": {
@@ -20656,10 +21727,7 @@
             }
           },
           "204": {
-            "description": "No suppression entry was available to release.",
-            "content": {
-              "application/json": { }
-            }
+            "description": "No suppression entry was available to release."
           },
           "400": {
             "description": "The request was invalid or failed validation.",
@@ -21536,8 +22604,8 @@
         "tags": [
           "Suppressions"
         ],
-        "summary": "Record a lead's SMS or voice opt-in or opt-out as a platform administrator.",
-        "description": "Records the opt-in or opt-out for the specified lead and channel.",
+        "summary": "Record a lead’s SMS or voice consent",
+        "description": "As a platform administrator, record a lead’s opt-in or opt-out for SMS or voice calls. The change applies only to the selected channel.",
         "operationId": "Suppressions_SetLeadConsent",
         "parameters": [
           {
@@ -21762,7 +22830,7 @@
                         "$ref": "#/components/schemas/TagResponse"
                       }
                     ],
-                    "description": "Describes tag data returned by Leadping."
+                    "description": "Identifies a tag used to categorize leads within an organization."
                   }
                 }
               }
@@ -21988,7 +23056,7 @@
                       "$ref": "#/components/schemas/TagResponse"
                     }
                   ],
-                  "description": "Describes tag data returned by Leadping."
+                  "description": "Identifies a tag used to categorize leads within an organization."
                 }
               }
             }
@@ -22238,7 +23306,7 @@
                       "$ref": "#/components/schemas/TagResponse"
                     }
                   ],
-                  "description": "Describes tag data returned by Leadping."
+                  "description": "Identifies a tag used to categorize leads within an organization."
                 }
               }
             }
@@ -22839,7 +23907,7 @@
                       "$ref": "#/components/schemas/UserResponse"
                     }
                   ],
-                  "description": "Describes user data returned by Leadping."
+                  "description": "User profile and account preferences returned by Leadping."
                 }
               }
             }
@@ -23034,7 +24102,7 @@
                       "$ref": "#/components/schemas/UserResponse"
                     }
                   ],
-                  "description": "Describes user data returned by Leadping."
+                  "description": "User profile and account preferences returned by Leadping."
                 }
               }
             }
@@ -23315,7 +24383,7 @@
                       "$ref": "#/components/schemas/UserResponse"
                     }
                   ],
-                  "description": "Describes user data returned by Leadping."
+                  "description": "User profile and account preferences returned by Leadping."
                 }
               }
             }
@@ -23569,7 +24637,7 @@
                     "$ref": "#/components/schemas/ChangeBillingPlanRequest"
                   }
                 ],
-                "description": "Defines the input used for change billing plan."
+                "description": "Identifies the billing plan to apply to the organization."
               }
             },
             "application/*+json": {
@@ -23579,7 +24647,7 @@
                     "$ref": "#/components/schemas/ChangeBillingPlanRequest"
                   }
                 ],
-                "description": "Defines the input used for change billing plan."
+                "description": "Identifies the billing plan to apply to the organization."
               }
             }
           },
@@ -23596,7 +24664,7 @@
                       "$ref": "#/components/schemas/UserResponse"
                     }
                   ],
-                  "description": "Describes user data returned by Leadping."
+                  "description": "User profile and account preferences returned by Leadping."
                 }
               }
             }
@@ -23808,7 +24876,7 @@
                     "$ref": "#/components/schemas/ComplianceUpdateRequest"
                   }
                 ],
-                "description": "Defines the input used for compliance update."
+                "description": "Compliance settings to apply and the source of the update."
               }
             },
             "application/*+json": {
@@ -23818,7 +24886,7 @@
                     "$ref": "#/components/schemas/ComplianceUpdateRequest"
                   }
                 ],
-                "description": "Defines the input used for compliance update."
+                "description": "Compliance settings to apply and the source of the update."
               }
             }
           },
@@ -23835,7 +24903,7 @@
                       "$ref": "#/components/schemas/UserResponse"
                     }
                   ],
-                  "description": "Describes user data returned by Leadping."
+                  "description": "User profile and account preferences returned by Leadping."
                 }
               }
             }
@@ -24315,8 +25383,8 @@
         "tags": [
           "Calls"
         ],
-        "summary": "Checks whether wallet credit and spending limits allow the current organization to start a call.",
-        "description": "Uses the current organization to determine the wallet and spending limits that apply.",
+        "summary": "Check the organization’s calling budget",
+        "description": "Checks the calling budget against the wallet and spending limits of the current organization before placing a call.",
         "operationId": "Calls_GetBudget",
         "responses": {
           "200": {
@@ -24695,7 +25763,7 @@
         "tags": [
           "Calls"
         ],
-        "summary": "Starts the next eligible call in the rep's filtered inbox.",
+        "summary": "Start the next eligible inbox call",
         "description": "Start the next eligible call from a rep’s Leadping inbox. Supply the inbox filters so the next call comes from the leads in the rep’s current view.",
         "operationId": "Calls_InitiateNext",
         "parameters": [
@@ -24761,10 +25829,7 @@
             }
           },
           "204": {
-            "description": "No eligible lead was available for a call.",
-            "content": {
-              "application/json": { }
-            }
+            "description": "No eligible lead was available for a call."
           },
           "400": {
             "description": "The request contains invalid values.",
@@ -24939,8 +26004,8 @@
         "tags": [
           "Calls"
         ],
-        "summary": "Starts the next eligible call using the mobile phone bridge.",
-        "description": "Applies the supplied inbox filters and uses the mobile dialing flow.",
+        "summary": "Start the next inbox call on mobile",
+        "description": "Applies the supplied inbox filters to select the next eligible conversation and starts the mobile dialing flow.",
         "operationId": "Calls_InitiateNextMobile",
         "parameters": [
           {
@@ -24997,10 +26062,7 @@
             }
           },
           "204": {
-            "description": "No eligible lead was available for a call.",
-            "content": {
-              "application/json": { }
-            }
+            "description": "No eligible lead was available for a call."
           },
           "400": {
             "description": "The request contains invalid values.",
@@ -27019,7 +28081,7 @@
         "tags": [
           "PhoneNumbers"
         ],
-        "summary": "Set sender number override",
+        "summary": "Override the sender number for a conversation",
         "description": "Sets the outgoing phone number override for a conversation so future lead messages use the selected eligible number.",
         "operationId": "PhoneNumbers_SetConversationOverride",
         "parameters": [
@@ -27920,7 +28982,7 @@
           "PhoneNumbers"
         ],
         "summary": "Delete an organization phone number by ID",
-        "description": "Deletes a phone number from the current organization when it should no longer be used for lead communication.",
+        "description": "Remove a phone number from the current organization when your team no longer needs it for calls or messages with leads.",
         "operationId": "PhoneNumbers_Delete",
         "parameters": [
           {
@@ -28110,7 +29172,7 @@
         "tags": [
           "PhoneNumbers"
         ],
-        "summary": "Create an organization phone number for messaging",
+        "summary": "Add an organization phone number",
         "description": "Purchases or creates a phone number for the current organization so it can be assigned to messaging, calls, and lead follow-up.",
         "operationId": "PhoneNumbers_Create",
         "requestBody": {
@@ -28377,7 +29439,7 @@
           {
             "name": "startDate",
             "in": "query",
-            "description": "The start date.",
+            "description": "Start date of the reporting period.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -28386,7 +29448,7 @@
           {
             "name": "endDate",
             "in": "query",
-            "description": "The end date.",
+            "description": "End date of the reporting period.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -28583,7 +29645,7 @@
           "PhoneNumbers"
         ],
         "summary": "Get organization phone number warmup status",
-        "description": "Returns warmup status for a phone number, including limits and recent events used for delivery pacing.",
+        "description": "Returns warmup status for the selected phone number, including sending limits and recent events used to pace delivery.",
         "operationId": "PhoneNumbers_GetWarmupStatus",
         "parameters": [
           {
@@ -28610,7 +29672,7 @@
           {
             "name": "startDate",
             "in": "query",
-            "description": "The start date.",
+            "description": "Start date of the reporting period.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -28619,7 +29681,7 @@
           {
             "name": "endDate",
             "in": "query",
-            "description": "The end date.",
+            "description": "End date of the reporting period.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -28816,7 +29878,7 @@
           "PhoneNumbers"
         ],
         "summary": "Check phone number purchase availability",
-        "description": "Checks whether a phone number can be purchased for the current organization before creating or assigning it.",
+        "description": "Check whether the current organization can purchase a specific phone number before you try to add it to the organization.",
         "operationId": "PhoneNumbers_IsAvailableForPurchase",
         "requestBody": {
           "description": "The phone number availability request.",
@@ -29298,12 +30360,14 @@
         "tags": [
           "Sms"
         ],
-        "summary": "Draft a revision of a carrier-filtered outbound message.",
+        "summary": "Revise a carrier-filtered SMS message",
+        "description": "Get a suggested rewrite of an outbound SMS that the carrier filtered. Review and edit the draft before sending a new message.",
         "operationId": "Sms_Rewrite",
         "parameters": [
           {
             "name": "smsEventId",
             "in": "path",
+            "description": "Identifier of the outbound SMS event filtered by the carrier.",
             "required": true,
             "schema": {
               "type": "string"
@@ -29466,7 +30530,7 @@
                       "$ref": "#/components/schemas/MessageMediaAttachment"
                     }
                   ],
-                  "description": "Media attached to an SMS/MMS conversation event."
+                  "description": "Media file attached to a message in an SMS or MMS conversation."
                 }
               }
             }
@@ -29665,8 +30729,8 @@
         "tags": [
           "Sms"
         ],
-        "summary": "Cancel scheduled SMS messages for an organization.",
-        "description": "Returns the number of scheduled messages cancelled for the specified organization.",
+        "summary": "Cancel all scheduled SMS messages",
+        "description": "Cancels scheduled SMS messages for the specified organization and returns the number of messages that were cancelled.",
         "operationId": "Sms_CancelAllScheduled",
         "parameters": [
           {
@@ -29823,7 +30887,7 @@
           "Sms"
         ],
         "summary": "Cancel a scheduled SMS message for a lead",
-        "description": "Cancel a queued SMS message while its status is Scheduled to prevent sending and preserve the event record. Cancellation closes when message delivery begins.",
+        "description": "Cancel a queued SMS while its status is Scheduled and keep the event record. You can no longer cancel once delivery begins.",
         "operationId": "Sms_CancelScheduled",
         "parameters": [
           {
@@ -30046,7 +31110,7 @@
         "tags": [
           "Telephony"
         ],
-        "summary": "Look up an incoming caller",
+        "summary": "Look up an incoming caller by phone number",
         "description": "Finds a lead in the current organization by the caller's normalized primary phone number. Returns an empty lead identity when no matching lead exists.",
         "operationId": "Telephony_IncomingCaller",
         "parameters": [
@@ -30248,7 +31312,7 @@
         "tags": [
           "Telephony"
         ],
-        "summary": "Get call availability",
+        "summary": "Get the current call availability",
         "description": "Check whether the signed-in Leadping user can receive an incoming call right now. Use the result to show their current availability in a calling workflow.",
         "operationId": "Telephony_Availability",
         "responses": {
@@ -30890,9 +31954,13 @@
         },
         "responses": {
           "200": {
-            "description": "Confirmation that the invitation was declined.",
+            "description": "The invitation was declined. The response body is JSON null.",
             "content": {
-              "application/json": { }
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
             }
           },
           "400": {
@@ -32927,7 +33995,7 @@
         "tags": [
           "Organizations"
         ],
-        "summary": "Add a user to the current organization account",
+        "summary": "Add a user to the organization",
         "description": "Adds an existing user to the current organization with the requested role for shared lead communication and account access.",
         "operationId": "Organizations_AddCurrentOrganizationMember",
         "requestBody": {
@@ -34828,11 +35896,13 @@
           "Organizations"
         ],
         "summary": "Update organization calling preferences.",
+        "description": "Updates call recording, transcription and AI summary preferences for the organization. Omitted settings keep their current values.",
         "operationId": "Organizations_UpdateCallingSettings",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "Identifier of the organization whose calling preferences will change.",
             "required": true,
             "schema": {
               "type": "string"
@@ -34840,6 +35910,7 @@
           }
         ],
         "requestBody": {
+          "description": "Calling preferences to update for the organization.",
           "content": {
             "application/json": {
               "schema": {
@@ -34885,7 +35956,7 @@
                       "$ref": "#/components/schemas/OrganizationCallingSettings"
                     }
                   ],
-                  "description": "Organization preferences for call processing."
+                  "description": "Organization preferences for call recording, transcription and AI summaries."
                 }
               },
               "application/json": {
@@ -34895,7 +35966,7 @@
                       "$ref": "#/components/schemas/OrganizationCallingSettings"
                     }
                   ],
-                  "description": "Organization preferences for call processing."
+                  "description": "Organization preferences for call recording, transcription and AI summaries."
                 }
               },
               "text/json": {
@@ -34905,7 +35976,7 @@
                       "$ref": "#/components/schemas/OrganizationCallingSettings"
                     }
                   ],
-                  "description": "Organization preferences for call processing."
+                  "description": "Organization preferences for call recording, transcription and AI summaries."
                 }
               }
             }
@@ -35299,7 +36370,7 @@
                       "$ref": "#/components/schemas/OrganizationApiKeyListResponse"
                     }
                   ],
-                  "description": "A page of safe organization API-key previews."
+                  "description": "A page of organization API key previews that omit secret key material."
                 }
               }
             }
@@ -35498,14 +36569,14 @@
         "tags": [
           "Organizations"
         ],
-        "summary": "Get an API key.",
+        "summary": "Get an organization API key preview.",
         "description": "The operation enforces organization ownership or platform-admin authorization and returns state suitable for membership, billing, and support workflows.",
         "operationId": "Organizations_GetApiKey",
         "parameters": [
           {
             "name": "id",
             "in": "path",
-            "description": "The API key ID.",
+            "description": "Identifier of the organization API key to preview.",
             "required": true,
             "schema": {
               "type": "string"
@@ -35968,7 +37039,7 @@
         "tags": [
           "Organizations"
         ],
-        "summary": "Delete an API key.",
+        "summary": "Delete an organization API key.",
         "description": "Delete an organization-owned Leadping API key while keeping the organization intact. The request requires organization ownership or platform admin access.",
         "operationId": "Organizations_DeleteApiKey",
         "parameters": [
@@ -36567,7 +37638,7 @@
           "UserDataExports"
         ],
         "summary": "Download a current-user data export report",
-        "description": "Validates an export download token and redirects to the generated file when the current-user report is ready.",
+        "description": "Use the download token to retrieve your data export. Leadping validates the token and redirects you to the file when the report is ready.",
         "operationId": "UserDataExports_Download",
         "parameters": [
           {
@@ -37068,7 +38139,7 @@
           "CallEvents"
         ],
         "summary": "Get lead call event details by event ID",
-        "description": "Returns one call event, including call metadata, provider status, related lead, and communication context.",
+        "description": "Retrieve a single call event by ID to review call metadata, provider status, the associated lead and the context of the call.",
         "operationId": "CallEvents_GetById",
         "parameters": [
           {
@@ -37270,7 +38341,7 @@
         "tags": [
           "CallEvents"
         ],
-        "summary": "List call event history for an organization lead",
+        "summary": "List call events for a lead",
         "description": "Lists call events for one lead with paging, helping users review call attempts, outcomes, and follow-up history.",
         "operationId": "CallEvents_GetByLeadId",
         "parameters": [
@@ -38556,7 +39627,7 @@
           "Events"
         ],
         "summary": "List event history for a lead",
-        "description": "Lists event records for one lead with paging, covering communication, routing, automation, and event changes.",
+        "description": "Review a lead’s event history one page at a time, including communication records, routing decisions, automation activity and event changes.",
         "operationId": "Events_GetAllForLead",
         "parameters": [
           {
@@ -38806,7 +39877,7 @@
           "Events"
         ],
         "summary": "Get lead event details by ID",
-        "description": "Returns one event record by ID, including event type, timestamps, related entities, and summary payload data.",
+        "description": "Retrieve a lead event by ID to inspect its type, timestamps, related entities and summary before requesting the full event payload.",
         "operationId": "Events_GetById",
         "parameters": [
           {
@@ -39212,7 +40283,7 @@
           "Events"
         ],
         "summary": "Add a note to a conversation",
-        "description": "Creates a note event on a conversation so users can document lead context, handoffs, and follow-up details.",
+        "description": "Add a note to a conversation to record details about the lead, share context with another team member or document the next follow-up.",
         "operationId": "Events_CreateNote",
         "parameters": [
           {
@@ -39235,7 +40306,7 @@
                     "$ref": "#/components/schemas/CreateNoteRequest"
                   }
                 ],
-                "description": "Defines the input used for create note."
+                "description": "Text to record when adding a note to a conversation."
               }
             },
             "application/*+json": {
@@ -39245,7 +40316,7 @@
                     "$ref": "#/components/schemas/CreateNoteRequest"
                   }
                 ],
-                "description": "Defines the input used for create note."
+                "description": "Text to record when adding a note to a conversation."
               }
             }
           },
@@ -39461,7 +40532,7 @@
         "tags": [
           "Events"
         ],
-        "summary": "Updates an internal note authored by the current user.",
+        "summary": "Edit your internal note",
         "description": "Edit an internal note you authored in Leadping. Submit the revised note text and use the returned event row to display the updated entry in the timeline.",
         "operationId": "Events_UpdateNote",
         "parameters": [
@@ -39494,7 +40565,7 @@
                     "$ref": "#/components/schemas/CreateNoteRequest"
                   }
                 ],
-                "description": "Defines the input used for create note."
+                "description": "Text to record when adding a note to a conversation."
               }
             },
             "application/*+json": {
@@ -39504,7 +40575,7 @@
                     "$ref": "#/components/schemas/CreateNoteRequest"
                   }
                 ],
-                "description": "Defines the input used for create note."
+                "description": "Text to record when adding a note to a conversation."
               }
             }
           },
@@ -39939,7 +41010,7 @@
           "SmsEvents"
         ],
         "summary": "Get lead SMS event details by event ID",
-        "description": "Returns one SMS event, including message metadata, provider status, related lead, and delivery context.",
+        "description": "Retrieve a single SMS event by ID to review message metadata, provider status, delivery details and the lead associated with the message.",
         "operationId": "SmsEvents_GetById",
         "parameters": [
           {
@@ -40641,7 +41712,7 @@
         "tags": [
           "PaymentMethods"
         ],
-        "summary": "List payment methods",
+        "summary": "List saved payment methods",
         "description": "Lists the payment methods available to the current organization for billing, invoice payments, and wallet funding.",
         "operationId": "PaymentMethods_GetAll",
         "responses": {
@@ -40989,7 +42060,7 @@
         "tags": [
           "PaymentMethods"
         ],
-        "summary": "Get invoice PDF access",
+        "summary": "Get access to the PDF for an invoice",
         "description": "Creates a short-lived, secure URL that lets the current organization view or download a private Stripe invoice PDF without exposing a permanent file link.",
         "operationId": "PaymentMethods_GetInvoicePdfAccess",
         "parameters": [
@@ -41620,8 +42691,8 @@
         "tags": [
           "PaymentMethods"
         ],
-        "summary": "Set default payment method",
-        "description": "Sets a payment method as the default for the current organization's future invoices and billing activity.",
+        "summary": "Set the default payment method for billing",
+        "description": "Choose a payment method to use by default for future invoices and other billing activity in the current organization.",
         "operationId": "PaymentMethods_MakeDefault",
         "parameters": [
           {
@@ -42285,7 +43356,7 @@
         "tags": [
           "Usage"
         ],
-        "summary": "List organization messaging usage ledger entries",
+        "summary": "List messaging usage ledger entries",
         "description": "Lists current-organization usage ledger entries with paging, sorting, and filters for messaging, billing, and wallet review.",
         "operationId": "Usage_GetAllForCurrentOrganization",
         "requestBody": {
@@ -42519,7 +43590,7 @@
           {
             "name": "periodEnd",
             "in": "query",
-            "description": "The period end.",
+            "description": "End of the usage reporting period.",
             "schema": {
               "type": "string",
               "format": "date-time"
@@ -42695,7 +43766,7 @@
           "Wallets"
         ],
         "summary": "Check usage budgets and UTC progress",
-        "description": "Returns organization and channel budgets and usage in the current UTC periods.",
+        "description": "Returns spending limits and current usage for the organization and each channel, measured over the applicable UTC periods.",
         "operationId": "Wallets_GetSpendLimits",
         "responses": {
           "200": {
@@ -43884,6 +44955,9 @@
             "type": "string",
             "description": "Timestamp for end on the appointment interval.",
             "format": "date-time"
+          },
+          "external": {
+            "type": "boolean"
           }
         },
         "description": "An occupied interval ending at the first available instant."
@@ -43951,6 +45025,10 @@
             "type": "integer",
             "description": "Revision the caller expects when applying this change.",
             "format": "int64"
+          },
+          "overrideGoogleBusy": {
+            "type": "boolean",
+            "description": "Confirms a manual booking despite an external calendar conflict."
           }
         },
         "description": "Creates or reschedules an agent's callback appointment."
@@ -44541,6 +45619,39 @@
           }
         },
         "description": "Execution counts and measured duration for one local calendar day."
+      },
+      "AutomationMetricsRow": {
+        "required": [
+          "automationId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name for the lead metrics row."
+          },
+          "outcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          },
+          "previousOutcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          }
+        },
+        "description": "Distinct leads reached by one automation in each period."
       },
       "AutomationPreviewActionResult": {
         "type": "object",
@@ -46203,7 +47314,7 @@
             "format": "date-time"
           }
         },
-        "description": "Represents a blog article response."
+        "description": "Published article content, author, publication dates and search metadata."
       },
       "BlogSocialPlatform": {
         "enum": [
@@ -46283,6 +47394,64 @@
           }
         },
         "description": "Server-approved parameters for one outbound browser call."
+      },
+      "CalendarChoice": {
+        "required": [
+          "id",
+          "name",
+          "writable"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "writable": {
+            "type": "boolean"
+          }
+        },
+        "description": "A Google calendar available to the user and whether it accepts new appointments."
+      },
+      "CalendarSettings": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "needsAttention": {
+            "type": "boolean"
+          },
+          "destination": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "check": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "calendars": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CalendarChoice"
+                }
+              ],
+              "description": "A Google calendar available to the user and whether it accepts new appointments."
+            }
+          }
+        },
+        "description": "Google Calendar connection status, appointment destination and calendars checked for scheduling conflicts."
       },
       "CallBudgetResponse": {
         "type": "object",
@@ -46677,7 +47846,7 @@
             "description": "Identifies the Leadping subscription plan that determines organization features, allowances, and billing behavior."
           }
         },
-        "description": "Defines the input used for change billing plan."
+        "description": "Identifies the billing plan to apply to the organization."
       },
       "CloneAutomationRequest": {
         "required": [
@@ -46835,7 +48004,7 @@
             "description": "Source for this compliance update."
           }
         },
-        "description": "Defines the input used for compliance update."
+        "description": "Compliance settings to apply and the source of the update."
       },
       "ConsentVerificationStatus": {
         "enum": [
@@ -47357,7 +48526,7 @@
             "description": "Plain-text note content to add to the conversation timeline."
           }
         },
-        "description": "Defines the input used for create note."
+        "description": "Text to record when adding a note to a conversation."
       },
       "CurrentLeadStatusSummary": {
         "type": "object",
@@ -47685,6 +48854,26 @@
               }
             ],
             "description": "Summarizes automation coverage, execution success, failures, and workflows requiring organization attention."
+          },
+          "previousOutcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          },
+          "automationMetrics": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AutomationMetricsRow"
+                }
+              ],
+              "description": "Distinct leads reached by one automation in each period."
+            },
+            "description": "Lead cohorts grouped by automation run during each intake period."
           }
         },
         "description": "Aggregates an organization's lead performance, response speed, communication usage, automation health, and activation insights."
@@ -48182,6 +49371,49 @@
             ],
             "description": "Median time to the first manual SMS send attempt or placed outbound call, among attempted leads only.",
             "format": "double"
+          },
+          "qualifiedLeads": {
+            "type": "integer",
+            "description": "Leads currently marked qualified.",
+            "format": "int32"
+          },
+          "bookedLeads": {
+            "type": "integer",
+            "description": "Distinct leads with at least one booking.",
+            "format": "int32"
+          },
+          "contactedThenBookedLeads": {
+            "type": "integer",
+            "description": "Leads with a booking at or after first contact.",
+            "format": "int32"
+          },
+          "medianBookingMinutes": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Median minutes from intake to first booking among booked leads.",
+            "format": "double"
+          },
+          "appointmentsBooked": {
+            "type": "integer",
+            "description": "All bookings, including repeat appointments.",
+            "format": "int32"
+          },
+          "completedAppointments": {
+            "type": "integer",
+            "description": "Appointments explicitly marked complete.",
+            "format": "int32"
+          },
+          "cancelledAppointments": {
+            "type": "integer",
+            "description": "Cancelled appointments.",
+            "format": "int32"
+          },
+          "noShowAppointments": {
+            "type": "integer",
+            "description": "Appointments explicitly marked as no-shows.",
+            "format": "int32"
           }
         },
         "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
@@ -49000,7 +50232,7 @@
                   "$ref": "#/components/schemas/MessageMediaAttachment"
                 }
               ],
-              "description": "Media attached to an SMS/MMS conversation event."
+              "description": "Media file attached to a message in an SMS or MMS conversation."
             },
             "description": "Media attached to an MMS timeline event."
           },
@@ -49778,7 +51010,7 @@
             "format": "int32"
           }
         },
-        "description": "Business represented by a lead contact."
+        "description": "Business information for the company represented by a lead contact."
       },
       "LeadContact": {
         "type": "object",
@@ -50048,7 +51280,7 @@
             "description": "Supported LeadUrgency values."
           }
         },
-        "description": "The service or purchase requested by a lead."
+        "description": "Details of the service or purchase requested by a lead."
       },
       "LeadIntakeRequest": {
         "examples": [
@@ -50343,7 +51575,7 @@
                 "$ref": "#/components/schemas/LeadInquiry"
               }
             ],
-            "description": "The service or purchase requested by a lead."
+            "description": "Details of the service or purchase requested by a lead."
           },
           "company": {
             "type": [
@@ -50355,7 +51587,7 @@
                 "$ref": "#/components/schemas/LeadCompany"
               }
             ],
-            "description": "Business represented by a lead contact."
+            "description": "Business information for the company represented by a lead contact."
           },
           "serviceAddress": {
             "type": [
@@ -51088,7 +52320,7 @@
                 "$ref": "#/components/schemas/LeadInquiry"
               }
             ],
-            "description": "The service or purchase requested by a lead."
+            "description": "Details of the service or purchase requested by a lead."
           },
           "company": {
             "type": [
@@ -51100,7 +52332,7 @@
                 "$ref": "#/components/schemas/LeadCompany"
               }
             ],
-            "description": "Business represented by a lead contact."
+            "description": "Business information for the company represented by a lead contact."
           },
           "serviceAddress": {
             "type": [
@@ -51256,7 +52488,7 @@
                 "$ref": "#/components/schemas/LeadInquiry"
               }
             ],
-            "description": "The service or purchase requested by a lead."
+            "description": "Details of the service or purchase requested by a lead."
           },
           "company": {
             "type": [
@@ -51268,7 +52500,7 @@
                 "$ref": "#/components/schemas/LeadCompany"
               }
             ],
-            "description": "Business represented by a lead contact."
+            "description": "Business information for the company represented by a lead contact."
           },
           "serviceAddress": {
             "type": [
@@ -51439,7 +52671,7 @@
             "format": "date-time"
           }
         },
-        "description": "Describes lead data returned by Leadping."
+        "description": "Lead contact details, source attribution and current workflow status."
       },
       "LeadStatusCategory": {
         "enum": [
@@ -51691,6 +52923,22 @@
         ],
         "type": "object",
         "properties": {
+          "premium": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "USD premium required when marking the lead Sold.",
+            "format": "double"
+          },
+          "fyc": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Optional first-year commission in USD for the sale.",
+            "format": "double"
+          },
           "leadStatusId": {
             "type": [
               "null",
@@ -52428,7 +53676,7 @@
             "description": "Identifier for the market intake receipt."
           }
         },
-        "description": "Identifies the resource accepted by the market."
+        "description": "Identifier of the resource accepted by the market intake endpoint."
       },
       "MessageMediaAttachment": {
         "type": "object",
@@ -52475,7 +53723,7 @@
             "description": "Original file name of the media attachment, when available."
           }
         },
-        "description": "Media attached to an SMS/MMS conversation event."
+        "description": "Media file attached to a message in an SMS or MMS conversation."
       },
       "MessageTemplate": {
         "type": "object",
@@ -52622,6 +53870,26 @@
               }
             ],
             "description": "Summarizes automation coverage, execution success, failures, and workflows requiring organization attention."
+          },
+          "previousOutcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          },
+          "automationMetrics": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AutomationMetricsRow"
+                }
+              ],
+              "description": "Distinct leads reached by one automation in each period."
+            },
+            "description": "Lead cohorts grouped by automation run during each intake period."
           }
         },
         "description": "Lead outcomes and channel activity for the selected organization or source."
@@ -52906,6 +54174,17 @@
         ],
         "type": "string",
         "description": "Identifies the Leadping workflow or account event communicated by a user notification."
+      },
+      "OAuthAuthorizationResponse": {
+        "type": "object",
+        "properties": {
+          "authorizationUrl": {
+            "type": "string",
+            "description": "OAuth authorization URL that the user should open to connect the integration.",
+            "format": "uri"
+          }
+        },
+        "description": "Provides the provider authorization URL and state needed to continue a secure OAuth connection flow from Leadping."
       },
       "OrderByOption": {
         "required": [
@@ -53328,7 +54607,7 @@
             "description": "Opaque token for retrieving the next page, or null when this is the last page."
           }
         },
-        "description": "A page of safe organization API-key previews."
+        "description": "A page of organization API key previews that omit secret key material."
       },
       "OrganizationApiKeyPreviewResponse": {
         "type": "object",
@@ -53599,7 +54878,7 @@
             "description": "Generating AI summaries of completed calls."
           }
         },
-        "description": "Organization preferences for call processing."
+        "description": "Organization preferences for call recording, transcription and AI summaries."
       },
       "OrganizationCompliancePolicy": {
         "type": "object",
@@ -54482,7 +55761,7 @@
                 "$ref": "#/components/schemas/OrganizationCallingSettings"
               }
             ],
-            "description": "Organization preferences for call processing."
+            "description": "Organization preferences for call recording, transcription and AI summaries."
           },
           "automaticallyMarkAppointmentSet": {
             "type": "boolean",
@@ -58168,7 +59447,7 @@
                   "$ref": "#/components/schemas/MessageMediaAttachment"
                 }
               ],
-              "description": "Media attached to an SMS/MMS conversation event."
+              "description": "Media file attached to a message in an SMS or MMS conversation."
             },
             "description": "Media attached to this SMS/MMS event."
           },
@@ -58640,7 +59919,7 @@
                   "$ref": "#/components/schemas/MessageMediaAttachment"
                 }
               ],
-              "description": "Media attached to an SMS/MMS conversation event."
+              "description": "Media file attached to a message in an SMS or MMS conversation."
             },
             "description": "Media attached to this message. A non-empty collection identifies an MMS message."
           },
@@ -58876,7 +60155,7 @@
                 "$ref": "#/components/schemas/SourceResponse"
               }
             ],
-            "description": "Describes lead source data returned by Leadping."
+            "description": "Lead source configuration and identifying information for attribution."
           },
           "secret": {
             "type": "string",
@@ -58969,6 +60248,14 @@
             "description": "Name for the lead metrics row."
           },
           "outcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          },
+          "previousOutcomes": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/CustomerLeadOutcomes"
@@ -59251,11 +60538,19 @@
             "format": "date-time"
           }
         },
-        "description": "Describes lead source data returned by Leadping."
+        "description": "Lead source configuration and identifying information for attribution."
       },
       "SourceTableRow": {
         "type": "object",
         "properties": {
+          "canImportLeads": {
+            "type": "boolean",
+            "description": "Whether this source is eligible for lead file imports."
+          },
+          "isFileUploadSource": {
+            "type": "boolean",
+            "description": "Whether this is the organization's default file upload source."
+          },
           "isDemo": {
             "type": "boolean",
             "description": "Whether this record belongs to demo data."
@@ -60333,7 +61628,7 @@
             "format": "date-time"
           }
         },
-        "description": "Describes tag data returned by Leadping."
+        "description": "Identifies a tag used to categorize leads within an organization."
       },
       "TagSummary": {
         "type": "object",
@@ -61738,6 +63033,14 @@
               }
             ],
             "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
+          },
+          "previousOutcomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerLeadOutcomes"
+              }
+            ],
+            "description": "Current outcomes for non-deleted, non-demo leads created in the selected period."
           }
         },
         "description": "Outcomes for leads currently assigned to an organization user."
@@ -62211,7 +63514,7 @@
             "format": "date-time"
           }
         },
-        "description": "Describes user data returned by Leadping."
+        "description": "User profile and account preferences returned by Leadping."
       },
       "WalletResponse": {
         "type": "object",
@@ -62399,12 +63702,16 @@
   },
   "tags": [
     {
+      "name": "Agents",
+      "description": "Discover the Leadping agent's capabilities, supported skills and authentication requirements through its public A2A Agent Card. Submit authenticated JSON-RPC requests to invoke a skill and receive a result or stream of events."
+    },
+    {
       "name": "Analytics",
       "description": "Provides lead, communication, conversion, and organization performance analytics. Use these endpoints to measure activity over time, compare outcomes, and power operational dashboards and reporting workflows."
     },
     {
       "name": "Appointments",
-      "description": "Schedules callback appointments and manages agent reminders."
+      "description": "Schedules callback appointments and manages agent reminders. Schedule callbacks for leads, assign an agent and configure reminders. Retrieve the current revision before updating, completing or cancelling a callback to detect concurrent edits."
     },
     {
       "name": "Automations",
@@ -62412,7 +63719,7 @@
     },
     {
       "name": "BlogArticles",
-      "description": "Provides published Leadping blog content. Use these endpoints to list published articles and retrieve an individual article by its public slug."
+      "description": "Provides published Leadping blog content. Use these endpoints to list published articles and retrieve an individual article by its public slug. Use the slug from a list entry to request the full article content."
     },
     {
       "name": "CallEvents",
@@ -62435,8 +63742,12 @@
       "description": "Captures Leadping product feedback and supports administrative triage. Users can submit feedback, while authorized staff can search, inspect, classify, and update feedback throughout the review process."
     },
     {
+      "name": "GoogleCalendar",
+      "description": "Connect a user's Google Calendar account to Leadping and configure calendar synchronization for callback appointments. Choose a destination calendar and calendars to check for conflicts. The callback completes browser authorization and the webhook receives change notifications from Google."
+    },
+    {
       "name": "Invitations",
-      "description": "Allows signed-in recipients to review invitations without requiring an organization."
+      "description": "Allows signed-in recipients to review invitations without requiring an organization. List open invitations for a verified email address, look up a specific invitation using its link token, and accept or decline an invitation to join an organization."
     },
     {
       "name": "LeadStatusChanges",
@@ -62447,16 +63758,12 @@
       "description": "Manages the lead statuses used to classify and track leads throughout their lifecycle. Use these endpoints to list, create, update, and archive organization-specific lead statuses for consistent pipeline organization and reporting."
     },
     {
-      "name": "Leadping.Api",
-      "description": "Agent-to-agent discovery and request handling for Leadping's supported AI agent integrations."
-    },
-    {
       "name": "Leads",
       "description": "Manages lead intake, records, assignment, routing, and lifecycle operations. Use these endpoints to ingest leads from trusted sources, search and update lead records, manage ownership and tags, and archive or delete leads."
     },
     {
       "name": "MessageTemplates",
-      "description": "Manages the current organization's reusable message drafts."
+      "description": "Manages the current organization's reusable message drafts. Create templates in a disabled state, review their text and enable them for use. List both active and disabled templates, update their content or permanently remove unused drafts."
     },
     {
       "name": "Notifications",
