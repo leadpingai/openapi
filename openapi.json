@@ -10194,7 +10194,7 @@
           "GoogleCalendar"
         ],
         "summary": "Get Google Calendar connection settings.",
-        "description": "Returns the current user's connection status, available calendars and appointment calendar selections in this organization.",
+        "description": "Returns the current user's connection status, available calendars and appointment calendar selections.",
         "operationId": "GoogleCalendar_Get",
         "responses": {
           "200": {
@@ -10524,7 +10524,7 @@
           "GoogleCalendar"
         ],
         "summary": "Disconnect Google Calendar from Leadping.",
-        "description": "Removes the current user's Google Calendar connection for this organization. Return to authorization to connect again.",
+        "description": "Removes the current user's Google Calendar connection across all organizations. Return to authorization to connect again.",
         "operationId": "GoogleCalendar_Disconnect",
         "responses": {
           "204": {
