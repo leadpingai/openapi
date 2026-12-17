@@ -52963,6 +52963,31 @@
         ],
         "type": "object",
         "properties": {
+          "quote": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuoteRequest"
+              }
+            ]
+          },
+          "quoteId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "quoteRevision": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
           "premium": {
             "type": [
               "null",
@@ -59212,6 +59237,56 @@
           }
         },
         "description": "Standard problem-details response containing machine-readable and human-readable information about an HTTP API error."
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "premium": {
+            "type": "number",
+            "format": "double"
+          },
+          "estimatedFyc": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "coverage": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "carrier": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "product": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quoteDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "followUpAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
       },
       "RangeFilter": {
         "required": [
