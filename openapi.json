@@ -10874,7 +10874,7 @@
           "GoogleCalendar"
         ],
         "summary": "Complete Google Calendar authorization.",
-        "description": "Validates the browser authorization state and redirects to the profile page with the connection result in the calendar query parameter.",
+        "description": "Validates the browser authorization state and redirects to Account Settings → Connections with the connection result in the calendar query parameter.",
         "operationId": "GoogleCalendar_Callback",
         "parameters": [
           {
@@ -46259,6 +46259,21 @@
       "AutomationRunRecord": {
         "type": "object",
         "properties": {
+          "appointmentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Booking that triggered this run."
+          },
+          "appointmentStartAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Original start time used to detect a rescheduled booking.",
+            "format": "date-time"
+          },
           "stopOnReply": {
             "type": "boolean",
             "description": "Indicates stop on reply for the automation run record."
@@ -50205,12 +50220,16 @@
             ],
             "description": "Customer-visible outcome of the associated automation run."
           },
+          "automationTextSkipped": {
+            "type": "boolean",
+            "description": "Whether the automated text was skipped before sending."
+          },
           "automationTextFailure": {
             "type": [
               "null",
               "string"
             ],
-            "description": "Customer-visible reason a text step failed in the associated automation run."
+            "description": "Customer-visible reason a text step failed or was skipped in the associated automation run."
           },
           "automationName": {
             "type": [
