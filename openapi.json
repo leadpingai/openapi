@@ -1589,11 +1589,20 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "description": "Selected local scheduling date, defaulting to today in UTC.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The assignee's booked intervals within the next two years.",
+            "description": "The assignee's booked intervals around the selected date.",
             "content": {
               "application/json": {
                 "schema": {
