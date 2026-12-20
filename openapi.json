@@ -45249,7 +45249,7 @@
                 "$ref": "#/components/schemas/AutomationSmsDeliveryRecord"
               }
             ],
-            "description": "Delivery outcome of the persisted SMS. Workflow steps advance on command acceptance, without waiting for delivery."
+            "description": "Delivery outcome of the persisted SMS. Sends with explicit outcome branches wait for a terminal delivery outcome."
           },
           "id": {
             "type": "string",
@@ -45464,6 +45464,10 @@
           "targetNodeId": {
             "type": "string",
             "description": "Graph node identifier where the connection ends."
+          },
+          "onFailure": {
+            "type": "boolean",
+            "description": "Follow this connection only on terminal action failure. SMS sends wait for delivery when configured."
           },
           "onTimeout": {
             "type": "boolean",
@@ -46498,7 +46502,7 @@
             "description": "Customer-safe delivery summary and suggested next action."
           }
         },
-        "description": "Delivery outcome of the persisted SMS. Workflow steps advance on command acceptance, without waiting for delivery."
+        "description": "Delivery outcome of the persisted SMS. Sends with explicit outcome branches wait for a terminal delivery outcome."
       },
       "AutomationTableRow": {
         "type": "object",
@@ -46716,7 +46720,7 @@
                 "$ref": "#/components/schemas/AutomationSmsDeliveryRecord"
               }
             ],
-            "description": "Delivery outcome of the persisted SMS. Workflow steps advance on command acceptance, without waiting for delivery."
+            "description": "Delivery outcome of the persisted SMS. Sends with explicit outcome branches wait for a terminal delivery outcome."
           },
           "id": {
             "type": "string",
