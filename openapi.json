@@ -46879,9 +46879,17 @@
             ],
             "description": "Reason or diagnostic code that explains the current outcome for this Leadping automation workflow event."
           },
+          "scheduledAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Execution time scheduled for the action when this event was recorded.",
+            "format": "date-time"
+          },
           "occurredAt": {
             "type": "string",
-            "description": "Date and time when the automation workflow event event occurred.",
+            "description": "Date and time when the automation workflow event occurred.",
             "format": "date-time"
           }
         },
