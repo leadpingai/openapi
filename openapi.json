@@ -50983,6 +50983,17 @@
       "EventTableRow": {
         "type": "object",
         "properties": {
+          "ushaQuote": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UshaQuoteSnapshot"
+              }
+            ]
+          },
           "canEditNote": {
             "type": "boolean",
             "description": "Whether the current user authored this editable note."
@@ -64556,6 +64567,120 @@
           }
         },
         "description": "User profile and account preferences returned by Leadping."
+      },
+      "UshaQuoteSnapshot": {
+        "required": [
+          "monthlyPayment",
+          "dental",
+          "vision"
+        ],
+        "type": "object",
+        "properties": {
+          "monthlyPayment": {
+            "type": "number",
+            "format": "double"
+          },
+          "dental": {
+            "type": "boolean"
+          },
+          "vision": {
+            "type": "boolean"
+          },
+          "dentalMonthly": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "visionMonthly": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "hasSecondary": {
+            "type": "boolean"
+          },
+          "children": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "association": {
+            "type": "string"
+          },
+          "medGuardLevel": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "sicknessMonthly": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "accidentMonthly": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "wellnessMonthly": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "riderMonthly": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "medGuardMonthly": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "monthlyPremium": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "associationDues": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "initiationFee": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "applicationTotal": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
       },
       "WalletResponse": {
         "type": "object",
